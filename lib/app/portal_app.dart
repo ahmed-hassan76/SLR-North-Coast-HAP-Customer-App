@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 import '../screens/feedback_screen.dart';
 import '../screens/faq_screen.dart';
 import '../screens/home_screen.dart';
+import '../screens/intro_screen.dart';
 import '../screens/login_screen.dart';
 import '../screens/my_stays_screen.dart';
 import '../screens/plan_stay_screen.dart';
@@ -25,11 +26,15 @@ class PortalApp extends StatelessWidget {
     required this.repository,
     required this.stays,
     required this.appointments,
+    this.showIntro = false,
   });
   final MockAuthService auth;
   final SubmissionRepository repository;
   final StayRepository stays;
   final AppointmentRepository appointments;
+
+  /// Plays the Swan Lake intro animation before the login screen.
+  final bool showIntro;
 
   @override
   Widget build(BuildContext context) {
@@ -47,7 +52,9 @@ class PortalApp extends StatelessWidget {
               : CustomerHelpSession(child: navigator!),
           debugShowCheckedModeBanner: false,
           home: resident == null
-              ? LoginScreen(auth: auth)
+              ? (showIntro
+                  ? IntroGate(child: LoginScreen(auth: auth))
+                  : LoginScreen(auth: auth))
               : HomeScreen(resident: resident, onLogout: auth.logout),
           routes: resident == null
               ? {}

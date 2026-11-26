@@ -14,6 +14,7 @@ void main() {
       repository: SubmissionRepository(auth),
       appointments: AppointmentRepository(auth),
       stays: StayRepository(auth),
+      showIntro: true,
     ),
   );
 }

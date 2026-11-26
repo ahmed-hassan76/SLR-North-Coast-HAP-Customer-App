@@ -7,6 +7,28 @@ const inkMuted = Color(0xFF516875);
 const line = Color(0xFFD5E0E3);
 const canvas = Color(0xFFF7F9F9);
 
+// Hassan Allam Properties brand — from "HAP Mini Brand Book".
+// Primary: Navy, White, Warm Grey. Secondary accents (use sparingly):
+// Pear, Melon, Violet.
+const hapNavy = Color(0xFF031B3F); // Primary — Navy #031B3F
+const hapWhite = Color(0xFFFFFFFF); // Primary — White #FFFFFF
+const hapWarmGrey = Color(0xFFBA9A7F); // Primary — Warm Grey #BA9A7F
+const hapPear = Color(0xFFB7B72E); // Secondary — Pear #B7B72E
+const hapMelon = Color(0xFFF66345); // Secondary — Melon
+const hapViolet = Color(0xFF7363FF); // Secondary — Violet
+
+// UI tints derived from the primary palette.
+const hapWarmTint = Color(0xFFF5F0EB); // light Warm Grey
+const hapInk = Color(0xFF55627A); // muted Navy for secondary text
+const hapLine = Color(0xFFE4DCD3); // Warm Grey hairline
+const hapCanvas = Color(0xFFFAF8F6); // warm off-white page background
+
+// Typography: Aboreto (headlines), Hanken Grotesk (body),
+// Mona Sans (numbers, hotlines, URLs).
+const hapHeadlineFont = 'Aboreto';
+const hapFont = 'HankenGrotesk';
+const hapNumberFont = 'MonaSans';
+
 TextStyle heading(double size) => TextStyle(
   fontFamily: 'serif',
   fontSize: size,
