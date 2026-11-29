@@ -6,11 +6,11 @@ class Department {
 
 abstract final class AppointmentConfig {
   static const departments = [
-    Department('dept-1', 'Department 1'),
-    Department('dept-2', 'Department 2'),
-    Department('dept-3', 'Department 3'),
-    Department('dept-4', 'Department 4'),
-    Department('dept-5', 'Department 5'),
+    Department('dept-1', 'Customer Service'),
+    Department('dept-2', 'Finance & Installments'),
+    Department('dept-3', 'Contracts & Legal'),
+    Department('dept-4', 'Technical Services'),
+    Department('dept-5', 'Resale'),
   ];
   static const workingDays = {
     DateTime.sunday,

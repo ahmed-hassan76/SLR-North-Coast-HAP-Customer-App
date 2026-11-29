@@ -7,6 +7,7 @@ import 'entertainment_tab.dart';
 import 'home_tab.dart';
 import 'map_tab.dart';
 import 'more_tab.dart';
+import 'services_tab.dart';
 
 /// Main screen after login: bottom navigation with
 /// Home · Entertainment · Services · Map · More.
@@ -60,11 +61,7 @@ class _MainShellState extends State<MainShell> {
     final pages = <Widget>[
       HomeTab(resident: widget.resident),
       const EntertainmentTab(),
-      const _ComingSoonTab(
-        icon: Icons.room_service_outlined,
-        title: 'Services',
-        message: 'Request and follow up on resident services.',
-      ),
+      const ServicesTab(),
       const MapTab(),
       MoreTab(resident: widget.resident, onLogout: widget.onLogout),
     ];

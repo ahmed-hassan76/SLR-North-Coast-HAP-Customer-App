@@ -13,6 +13,8 @@ import '../data/home_sample_data.dart';
 import '../models/resident.dart';
 import '../services/weather_service.dart';
 import '../theme/portal_theme.dart';
+import '../services/request_center.dart';
+import 'notifications_screen.dart';
 
 // Warm sunlight accent used on the sea header.
 const _sunGlow = Color(0xFFF1D7B0);
@@ -241,15 +243,21 @@ class _SeaHeader extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Semantics(
-                    label: 'Hassan Allam Properties',
-                    image: true,
-                    excludeSemantics: true,
-                    child: Image.asset(
-                      'assets/images/hap_logo_white.png',
-                      height: 30,
-                      filterQuality: FilterQuality.medium,
-                    ),
+                  Row(
+                    children: [
+                      Semantics(
+                        label: 'Hassan Allam Properties',
+                        image: true,
+                        excludeSemantics: true,
+                        child: Image.asset(
+                          'assets/images/hap_logo_white.png',
+                          height: 30,
+                          filterQuality: FilterQuality.medium,
+                        ),
+                      ),
+                      const Spacer(),
+                      const _NotificationBell(),
+                    ],
                   ),
                   const Spacer(),
                   // Debug builds: long-press to preview each time of day.
@@ -1470,6 +1478,81 @@ class _PaymentCard extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Bell with unread count on the sea header; opens the notification inbox.
+class _NotificationBell extends StatelessWidget {
+  const _NotificationBell();
+
+  @override
+  Widget build(BuildContext context) {
+    final center = NotificationCenter.instance;
+    return ListenableBuilder(
+      listenable: center,
+      builder: (context, _) {
+        final count = center.unreadCount;
+        return Semantics(
+          button: true,
+          label: count > 0 ? 'Notifications, $count unread' : 'Notifications',
+          excludeSemantics: true,
+          child: Material(
+            color: Colors.white.withValues(alpha: .14),
+            shape: CircleBorder(
+              side: BorderSide(color: Colors.white.withValues(alpha: .25)),
+            ),
+            child: InkWell(
+              customBorder: const CircleBorder(),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(
+                  builder: (_) => const NotificationsScreen(),
+                ),
+              ),
+              child: SizedBox(
+                width: 44,
+                height: 44,
+                child: Stack(
+                  alignment: Alignment.center,
+                  children: [
+                    const Icon(
+                      Icons.notifications_none_rounded,
+                      color: Colors.white,
+                      size: 24,
+                    ),
+                    if (count > 0)
+                      Positioned(
+                        top: 6,
+                        right: 6,
+                        child: Container(
+                          constraints: const BoxConstraints(minWidth: 17),
+                          height: 17,
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          decoration: BoxDecoration(
+                            color: hapMelon,
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: Colors.white, width: 1.5),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            '$count',
+                            style: const TextStyle(
+                              fontFamily: hapNumberFont,
+                              fontSize: 10,
+                              fontWeight: FontWeight.w700,
+                              color: Colors.white,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
