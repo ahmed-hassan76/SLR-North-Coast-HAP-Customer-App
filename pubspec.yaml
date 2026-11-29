@@ -32,6 +32,10 @@ dependencies:
     sdk: flutter
   material_ui: ^1.1.0
   video_player: ^2.9.5
+  http: ^1.2.2
+  url_launcher: ^6.3.1
+  shared_preferences: ^2.3.3
+  share_plus: ^11.0.0
 
   # The following adds the Cupertino Icons font to your application.
   # Use with the CupertinoIcons class for iOS style icons.
@@ -61,6 +65,9 @@ flutter:
   assets:
     - assets/images/north_coast.jpg
     - assets/images/New HAP Logo - Horizontal.jpeg
+    - assets/images/hap_logo_white.png
+    - assets/images/compound_map.jpg
+    - assets/images/sky/
     - assets/videos/
 
   fonts:

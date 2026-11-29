@@ -105,7 +105,9 @@ class _LoginScreenState extends State<LoginScreen> {
       ),
       child: PortalScaffold(
         maxWidth: 460,
+        centerVertically: true,
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           children: [
             Panel(
               padding: const EdgeInsets.fromLTRB(24, 30, 24, 26),

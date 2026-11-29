@@ -10,27 +10,56 @@ class PortalScaffold extends StatelessWidget {
     required this.child,
     this.onLogout,
     this.maxWidth = 760,
+    this.centerVertically = false,
+    this.showHelpButtons = true,
   });
   final Widget child;
   final VoidCallback? onLogout;
   final double maxWidth;
 
+  /// Centers [child] vertically when it is shorter than the screen
+  /// (still scrolls when the keyboard is open or the screen is small).
+  final bool centerVertically;
+
+  /// Shows the floating FAQ / AI Assistant buttons (hidden on the main tabs,
+  /// where they live inside the More tab instead).
+  final bool showHelpButtons;
+
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 760;
-    final history = CustomerHelpSession.historyOf(context);
-    final page = SingleChildScrollView(
-      padding: EdgeInsets.symmetric(
-        horizontal: wide ? 40 : 16,
-        vertical: wide ? 44 : 22,
-      ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: maxWidth),
-          child: child,
-        ),
+    final history =
+        showHelpButtons ? CustomerHelpSession.historyOf(context) : null;
+    final vPad = wide ? 44.0 : 22.0;
+    final content = Center(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxWidth: maxWidth),
+        child: child,
       ),
     );
+    final page = centerVertically
+        ? LayoutBuilder(
+            builder: (context, viewport) => SingleChildScrollView(
+              padding: EdgeInsets.symmetric(
+                horizontal: wide ? 40 : 16,
+                vertical: vPad,
+              ),
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: (viewport.maxHeight - vPad * 2)
+                      .clamp(0.0, double.infinity),
+                ),
+                child: content,
+              ),
+            ),
+          )
+        : SingleChildScrollView(
+            padding: EdgeInsets.symmetric(
+              horizontal: wide ? 40 : 16,
+              vertical: vPad,
+            ),
+            child: content,
+          );
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.white,

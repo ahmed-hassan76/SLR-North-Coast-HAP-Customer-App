@@ -7,9 +7,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../screens/feedback_screen.dart';
 import '../screens/faq_screen.dart';
-import '../screens/home_screen.dart';
+import '../screens/main_shell.dart';
 import '../screens/intro_screen.dart';
-import '../screens/login_screen.dart';
+import '../screens/creative_login_screen.dart';
 import '../screens/my_stays_screen.dart';
 import '../screens/plan_stay_screen.dart';
 import '../screens/survey_screen.dart';
@@ -53,9 +53,9 @@ class PortalApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           home: resident == null
               ? (showIntro
-                  ? IntroGate(child: LoginScreen(auth: auth))
-                  : LoginScreen(auth: auth))
-              : HomeScreen(resident: resident, onLogout: auth.logout),
+                  ? IntroGate(child: CreativeLoginScreen(auth: auth))
+                  : CreativeLoginScreen(auth: auth))
+              : MainShell(resident: resident, onLogout: auth.logout),
           routes: resident == null
               ? {}
               : {
@@ -78,8 +78,8 @@ class PortalApp extends StatelessWidget {
                 },
           onUnknownRoute: (_) => MaterialPageRoute<void>(
             builder: (_) => resident == null
-                ? LoginScreen(auth: auth)
-                : HomeScreen(resident: resident, onLogout: auth.logout),
+                ? CreativeLoginScreen(auth: auth)
+                : MainShell(resident: resident, onLogout: auth.logout),
           ),
         );
       },
