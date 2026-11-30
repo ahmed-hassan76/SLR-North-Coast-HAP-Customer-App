@@ -45,7 +45,7 @@ class _IntroGateState extends State<IntroGate> {
       },
       layoutBuilder: (current, previous) => Stack(
         fit: StackFit.expand,
-        children: [...previous, if (current != null) current],
+        children: [...previous, ?current],
       ),
       child: _showIntro
           ? IntroScreen(key: const ValueKey('intro'), onFinished: _finish)

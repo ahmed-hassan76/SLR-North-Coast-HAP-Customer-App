@@ -189,7 +189,7 @@ class _SeaHeader extends StatelessWidget {
               switchOutCurve: Curves.easeInOut,
               layoutBuilder: (current, previous) => Stack(
                 fit: StackFit.expand,
-                children: [...previous, if (current != null) current],
+                children: [...previous, ?current],
               ),
               child: Image.asset(
                 asset,
@@ -523,7 +523,7 @@ class _SectionTitle extends StatelessWidget {
 
 /// Shared rounded card with a soft shadow.
 class _Card extends StatelessWidget {
-  const _Card({required this.child, this.color = Colors.white});
+  const _Card({required this.child}) : color = Colors.white;
   final Widget child;
   final Color color;
   @override

@@ -602,7 +602,7 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
     ];
     final tabPlaces = [
       for (final id in (_tab == 0 ? _favorites : _recent))
-        if (placeById(id) case final p?) p,
+        ?placeById(id),
     ];
 
     return DraggableScrollableSheet(
