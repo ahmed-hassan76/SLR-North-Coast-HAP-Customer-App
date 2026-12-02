@@ -33,11 +33,11 @@ class LiveWeather {
 
   /// Shown until the first live update arrives, or when offline.
   factory LiveWeather.fallback() => const LiveWeather(
-        sea: sampleSea,
-        weatherCode: 0,
-        cloudCover: 10,
-        utcOffset: Duration(hours: 2),
-      );
+    sea: sampleSea,
+    weatherCode: 0,
+    cloudCover: 10,
+    utcOffset: Duration(hours: 2),
+  );
 
   final SeaConditions sea;
 
@@ -134,21 +134,26 @@ class WeatherService extends ChangeNotifier {
     _loading = true;
     try {
       final results = await Future.wait([
-        _getJson(Uri.https('api.open-meteo.com', '/v1/forecast', {
-          'latitude': '$resortLatitude',
-          'longitude': '$resortLongitude',
-          'current': 'temperature_2m,weather_code,cloud_cover,'
-              'wind_speed_10m,wind_direction_10m',
-          'daily': 'sunrise,sunset,uv_index_max',
-          'timezone': 'Africa/Cairo',
-          'forecast_days': '1',
-        })),
-        _getJson(Uri.https('marine-api.open-meteo.com', '/v1/marine', {
-          'latitude': '$_seaLatitude',
-          'longitude': '$_seaLongitude',
-          'current': 'wave_height,sea_surface_temperature',
-          'timezone': 'Africa/Cairo',
-        })).catchError((Object _) => <String, dynamic>{}),
+        _getJson(
+          Uri.https('api.open-meteo.com', '/v1/forecast', {
+            'latitude': '$resortLatitude',
+            'longitude': '$resortLongitude',
+            'current':
+                'temperature_2m,weather_code,cloud_cover,'
+                'wind_speed_10m,wind_direction_10m',
+            'daily': 'sunrise,sunset,uv_index_max',
+            'timezone': 'Africa/Cairo',
+            'forecast_days': '1',
+          }),
+        ),
+        _getJson(
+          Uri.https('marine-api.open-meteo.com', '/v1/marine', {
+            'latitude': '$_seaLatitude',
+            'longitude': '$_seaLongitude',
+            'current': 'wave_height,sea_surface_temperature',
+            'timezone': 'Africa/Cairo',
+          }),
+        ).catchError((Object _) => <String, dynamic>{}),
       ]);
       _current = _parse(results[0], results[1]);
       notifyListeners();
@@ -180,7 +185,9 @@ class WeatherService extends ChangeNotifier {
     final waveM = (seaCur['wave_height'] as num?)?.toDouble();
     final seaT = (seaCur['sea_surface_temperature'] as num?)?.round();
     final uv = ((daily['uv_index_max'] as List).first as num?)?.round() ?? 0;
-    final sunrise = DateTime.tryParse((daily['sunrise'] as List).first as String);
+    final sunrise = DateTime.tryParse(
+      (daily['sunrise'] as List).first as String,
+    );
     final sunset = DateTime.tryParse((daily['sunset'] as List).first as String);
 
     final flag = _flagFor(waveM, windKmh, code);
@@ -222,25 +229,25 @@ BeachFlag _flagFor(double? waveM, double windKmh, int code) {
 }
 
 String describeWeather(int code) => switch (code) {
-      0 => 'Clear',
-      1 => 'Mostly clear',
-      2 => 'Partly cloudy',
-      3 => 'Overcast',
-      45 || 48 => 'Foggy',
-      >= 51 && <= 57 => 'Drizzle',
-      >= 61 && <= 67 => 'Rain',
-      >= 71 && <= 77 => 'Snow',
-      >= 80 && <= 82 => 'Showers',
-      >= 95 => 'Thunderstorm',
-      _ => 'Fair',
-    };
+  0 => 'Clear',
+  1 => 'Mostly clear',
+  2 => 'Partly cloudy',
+  3 => 'Overcast',
+  45 || 48 => 'Foggy',
+  >= 51 && <= 57 => 'Drizzle',
+  >= 61 && <= 67 => 'Rain',
+  >= 71 && <= 77 => 'Snow',
+  >= 80 && <= 82 => 'Showers',
+  >= 95 => 'Thunderstorm',
+  _ => 'Fair',
+};
 
 String _describeWaves(double m) {
   final label = m < 0.5
       ? 'Calm'
       : m < 1.25
-          ? 'Moderate'
-          : 'Rough';
+      ? 'Moderate'
+      : 'Rough';
   return '$label · ${m.toStringAsFixed(1)} m';
 }
 

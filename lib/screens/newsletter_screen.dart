@@ -51,7 +51,11 @@ class _NewsletterScreenState extends State<NewsletterScreen> {
               const SizedBox(height: 14),
               Row(
                 children: [
-                  const Icon(Icons.mail_outline, color: Colors.white70, size: 19),
+                  const Icon(
+                    Icons.mail_outline,
+                    color: Colors.white70,
+                    size: 19,
+                  ),
                   const SizedBox(width: 8),
                   const Expanded(
                     child: Text(

@@ -84,6 +84,51 @@ class StayRepository {
     }
   }
 
+  Future<void> reschedule(
+    StayRequest selected, {
+    required DateTime arrival,
+    required DateTime departure,
+  }) async {
+    final resident = _resident;
+    final key = '${_prefix(resident)}${selected.id}';
+    final raw = await storage.readRecord(key);
+    if (raw == null) throw StateError('This stay could not be found.');
+    final data = jsonDecode(raw) as Map<String, dynamic>;
+    final current = StayRequest.fromJson(data);
+    final now = clock();
+    final start = calendarDay(arrival);
+    final end = calendarDay(departure);
+    if (resident.id != current.resident.id || !current.canRescheduleOn(now))
+      throw StateError('This stay is no longer eligible for rescheduling.');
+    if (start.isBefore(calendarDay(now)) || !end.isAfter(start))
+      throw StateError(
+        'Choose an arrival today or later and a later departure.',
+      );
+    data['arrival'] = start.toIso8601String().split('T').first;
+    data['departure'] = end.toIso8601String().split('T').first;
+    data['nights'] = nightsBetween(start, end);
+    if (!await storage.compareAndSetRecord(key, raw, jsonEncode(data)))
+      throw StateError('This stay changed. Please try again.');
+  }
+
+  Future<void> cancelRequest(String id) async {
+    final resident = _resident;
+    final key = '${_prefix(resident)}$id';
+    final raw = await storage.readRecord(key);
+    if (raw == null) throw StateError('This request could not be found.');
+    final data = jsonDecode(raw) as Map<String, dynamic>;
+    final status =
+        data['status'] ??
+        (data['followUpRequired'] == true ? 'pendingFollowUp' : 'submitted');
+    if (data['residentId'] != resident.id ||
+        data['cancelledAt'] != null ||
+        !const ['submitted', 'pending', 'pendingFollowUp'].contains(status))
+      throw StateError('This request is no longer eligible for cancellation.');
+    data['cancelledAt'] = clock().toUtc().toIso8601String();
+    if (!await storage.compareAndSetRecord(key, raw, jsonEncode(data)))
+      throw StateError('This request changed. Please try again.');
+  }
+
   Future<List<StayRequest>> myStays() async {
     final resident = _resident;
     final records = await storage.readRecords(_prefix(resident));

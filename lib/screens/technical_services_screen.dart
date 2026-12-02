@@ -105,8 +105,7 @@ class _TechnicalServicesScreenState extends State<TechnicalServicesScreen> {
     final s = _service;
     return HapPage(
       title: 'Technical services',
-      subtitle:
-          'Request help from our technical team for your unit. We’ll follow up and keep you updated in My requests.',
+      subtitle: 'Request help from our technical team for your unit. We’ll follow up and keep you updated in My requests.',
       bottom: HapButton(label: 'Submit request', onPressed: _submit),
       children: [
         Form(
@@ -129,17 +128,20 @@ class _TechnicalServicesScreenState extends State<TechnicalServicesScreen> {
                   borderRadius: BorderRadius.circular(16),
                   child: InputDecorator(
                     isEmpty: s == null,
-                    decoration: hapField(
-                      'Service type',
-                      icon: s?.icon ?? Icons.build_outlined,
-                    ).copyWith(
-                      suffixIcon: const Icon(Icons.expand_more, color: hapNavy),
-                      errorText:
-                          _showServiceError ? 'Choose a service.' : null,
-                    ),
-                    child: s == null
-                        ? null
-                        : Text(s.name, style: hapLabel),
+                    decoration:
+                        hapField(
+                          'Service type',
+                          icon: s?.icon ?? Icons.build_outlined,
+                        ).copyWith(
+                          suffixIcon: const Icon(
+                            Icons.expand_more,
+                            color: hapNavy,
+                          ),
+                          errorText: _showServiceError
+                              ? 'Choose a service.'
+                              : null,
+                        ),
+                    child: s == null ? null : Text(s.name, style: hapLabel),
                   ),
                 ),
               ),
@@ -150,8 +152,11 @@ class _TechnicalServicesScreenState extends State<TechnicalServicesScreen> {
                   children: [
                     const Padding(
                       padding: EdgeInsets.only(top: 2),
-                      child: Icon(Icons.info_outline,
-                          size: 16, color: hapWarmGrey),
+                      child: Icon(
+                        Icons.info_outline,
+                        size: 16,
+                        color: hapWarmGrey,
+                      ),
                     ),
                     const SizedBox(width: 8),
                     Expanded(

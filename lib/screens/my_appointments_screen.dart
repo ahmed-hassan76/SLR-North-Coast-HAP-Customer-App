@@ -9,6 +9,7 @@ import '../services/appointment_repository.dart';
 import '../theme/portal_theme.dart';
 import '../widgets/booking_cancellation.dart';
 import '../widgets/portal_layout.dart';
+import 'schedule_appointment_screen.dart';
 
 class MyAppointmentsScreen extends StatefulWidget {
   const MyAppointmentsScreen({super.key, required this.repository});
@@ -184,6 +185,47 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen> {
                                   'Appointment ID: ${b.id}',
                                   style: const TextStyle(color: inkMuted),
                                 ),
+                                if (b.canRescheduleOn(now))
+                                  OutlinedButton(
+                                    onPressed: _cancelling
+                                        ? null
+                                        : () async {
+                                            final result =
+                                                await Navigator.push<bool>(
+                                                  context,
+                                                  MaterialPageRoute(
+                                                    builder: (_) =>
+                                                        ScheduleAppointmentScreen(
+                                                          resident: b.resident,
+                                                          repository:
+                                                              widget.repository,
+                                                          editingAppointment: b,
+                                                        ),
+                                                  ),
+                                                );
+                                            if (result == true && mounted)
+                                              _refresh();
+                                          },
+                                    child: const Text('Reschedule'),
+                                  ),
+                                if (b.canRescheduleOn(now))
+                                  TextButton(
+                                    onPressed: () async {
+                                      final ok = await Navigator.push<bool>(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) =>
+                                              ScheduleAppointmentScreen(
+                                                resident: b.resident,
+                                                repository: widget.repository,
+                                                editingAppointment: b,
+                                              ),
+                                        ),
+                                      );
+                                      if (ok == true && mounted) _refresh();
+                                    },
+                                    child: const Text('Reschedule'),
+                                  ),
                                 if (b.canCancelOn(now)) ...[
                                   const SizedBox(height: 14),
                                   CancelBookingButton(

@@ -32,38 +32,108 @@ class CompoundMapPainter extends CustomPainter {
   static Path _poly(List<Offset> pts) => Path()..addPolygon(pts, true);
 
   static final _boundary = _poly(const [
-    Offset(30, 120), Offset(625, 20), Offset(640, 330), Offset(480, 335),
-    Offset(483, 405), Offset(640, 450), Offset(625, 590), Offset(575, 590),
-    Offset(575, 735), Offset(415, 735), Offset(430, 880), Offset(270, 860),
+    Offset(30, 120),
+    Offset(625, 20),
+    Offset(640, 330),
+    Offset(480, 335),
+    Offset(483, 405),
+    Offset(640, 450),
+    Offset(625, 590),
+    Offset(575, 590),
+    Offset(575, 735),
+    Offset(415, 735),
+    Offset(430, 880),
+    Offset(270, 860),
     Offset(30, 830),
   ]);
 
   // Zones: (outline, fill, block colour, block size, gap)
   static final _homeZones = <Path>[
-    _poly(const [Offset(45, 135), Offset(290, 118), Offset(292, 430), Offset(115, 440), Offset(75, 300)]),
-    _poly(const [Offset(112, 455), Offset(292, 452), Offset(292, 672), Offset(92, 680)]),
-    _poly(const [Offset(62, 688), Offset(288, 692), Offset(285, 748), Offset(60, 750)]),
-    _poly(const [Offset(332, 205), Offset(470, 200), Offset(632, 205), Offset(638, 325), Offset(345, 335)]),
-    _poly(const [Offset(425, 560), Offset(622, 560), Offset(622, 588), Offset(570, 590), Offset(570, 700), Offset(420, 700)]),
-    _poly(const [Offset(240, 118), Offset(300, 112), Offset(300, 150), Offset(240, 155)]),
+    _poly(const [
+      Offset(45, 135),
+      Offset(290, 118),
+      Offset(292, 430),
+      Offset(115, 440),
+      Offset(75, 300),
+    ]),
+    _poly(const [
+      Offset(112, 455),
+      Offset(292, 452),
+      Offset(292, 672),
+      Offset(92, 680),
+    ]),
+    _poly(const [
+      Offset(62, 688),
+      Offset(288, 692),
+      Offset(285, 748),
+      Offset(60, 750),
+    ]),
+    _poly(const [
+      Offset(332, 205),
+      Offset(470, 200),
+      Offset(632, 205),
+      Offset(638, 325),
+      Offset(345, 335),
+    ]),
+    _poly(const [
+      Offset(425, 560),
+      Offset(622, 560),
+      Offset(622, 588),
+      Offset(570, 590),
+      Offset(570, 700),
+      Offset(420, 700),
+    ]),
+    _poly(const [
+      Offset(240, 118),
+      Offset(300, 112),
+      Offset(300, 150),
+      Offset(240, 155),
+    ]),
   ];
 
   static final _leisureZones = <Path>[
-    _poly(const [Offset(440, 58), Offset(622, 28), Offset(634, 190), Offset(452, 198)]), // hotel
-    _poly(const [Offset(338, 360), Offset(440, 358), Offset(445, 428), Offset(335, 430)]), // clubhouse
+    _poly(const [
+      Offset(440, 58),
+      Offset(622, 28),
+      Offset(634, 190),
+      Offset(452, 198),
+    ]), // hotel
+    _poly(const [
+      Offset(338, 360),
+      Offset(440, 358),
+      Offset(445, 428),
+      Offset(335, 430),
+    ]), // clubhouse
   ];
 
   static final _serviceZones = <Path>[
-    _poly(const [Offset(58, 755), Offset(272, 758), Offset(270, 830), Offset(52, 822)]), // commercial
-    _poly(const [Offset(318, 700), Offset(425, 698), Offset(428, 842), Offset(322, 842)]), // mixed use
-    _poly(const [Offset(436, 704), Offset(566, 704), Offset(566, 732), Offset(436, 732)]), // utilities
+    _poly(const [
+      Offset(58, 755),
+      Offset(272, 758),
+      Offset(270, 830),
+      Offset(52, 822),
+    ]), // commercial
+    _poly(const [
+      Offset(318, 700),
+      Offset(425, 698),
+      Offset(428, 842),
+      Offset(322, 842),
+    ]), // mixed use
+    _poly(const [
+      Offset(436, 704),
+      Offset(566, 704),
+      Offset(566, 732),
+      Offset(436, 732),
+    ]), // utilities
   ];
 
   @override
   void paint(Canvas canvas, Size size) {
     canvas.save();
-    canvas.scale(size.width / mapReferenceSize.width,
-        size.height / mapReferenceSize.height);
+    canvas.scale(
+      size.width / mapReferenceSize.width,
+      size.height / mapReferenceSize.height,
+    );
     const w = 668.0, h = 940.0;
     final fill = Paint();
 
@@ -111,8 +181,14 @@ class CompoundMapPainter extends CustomPainter {
         ..style = PaintingStyle.stroke
         ..strokeWidth = 1.5,
     );
-    _label(canvas, 'Mediterranean Sea', const Offset(140, 40), 13,
-        Colors.white.withValues(alpha: .85), italic: true);
+    _label(
+      canvas,
+      'Mediterranean Sea',
+      const Offset(140, 40),
+      13,
+      Colors.white.withValues(alpha: .85),
+      italic: true,
+    );
 
     // Compound ground and outline.
     canvas.drawPath(_boundary, fill..color = _ground);
@@ -122,10 +198,26 @@ class CompoundMapPainter extends CustomPainter {
       _zone(canvas, z, _homes, _homesEdge, _block, 11, 6);
     }
     for (final z in _leisureZones) {
-      _zone(canvas, z, _leisure, const Color(0xFFB8D4E2), const Color(0xFFC3DAE6), 0, 0);
+      _zone(
+        canvas,
+        z,
+        _leisure,
+        const Color(0xFFB8D4E2),
+        const Color(0xFFC3DAE6),
+        0,
+        0,
+      );
     }
     for (final z in _serviceZones) {
-      _zone(canvas, z, _services, const Color(0xFFCFC8EA), _servicesBlock, 16, 7);
+      _zone(
+        canvas,
+        z,
+        _services,
+        const Color(0xFFCFC8EA),
+        _servicesBlock,
+        16,
+        7,
+      );
     }
 
     // Lagoons.
@@ -172,8 +264,13 @@ class CompoundMapPainter extends CustomPainter {
     for (var x = 6.0; x < w; x += 22) {
       canvas.drawLine(Offset(x, 878), Offset(x + 11, 878), dash);
     }
-    _label(canvas, 'International Coastal Road', const Offset(470, 900), 11,
-        const Color(0xFF6B6F75));
+    _label(
+      canvas,
+      'International Coastal Road',
+      const Offset(470, 900),
+      11,
+      const Color(0xFF6B6F75),
+    );
     // Gate connector.
     canvas.drawLine(
       const Offset(293, 830),
@@ -186,8 +283,15 @@ class CompoundMapPainter extends CustomPainter {
     canvas.restore();
   }
 
-  void _zone(Canvas canvas, Path zone, Color fillC, Color edge, Color block,
-      double cell, double gap) {
+  void _zone(
+    Canvas canvas,
+    Path zone,
+    Color fillC,
+    Color edge,
+    Color block,
+    double cell,
+    double gap,
+  ) {
     canvas.drawPath(zone, Paint()..color = fillC);
     if (cell > 0) {
       canvas.save();
@@ -200,7 +304,9 @@ class CompoundMapPainter extends CustomPainter {
         for (var x = b.left + 4 + shift; x < b.right; x += cell + gap) {
           canvas.drawRRect(
             RRect.fromRectAndRadius(
-                Rect.fromLTWH(x, y, cell, cell * .72), const Radius.circular(2)),
+              Rect.fromLTWH(x, y, cell, cell * .72),
+              const Radius.circular(2),
+            ),
             p,
           );
         }
@@ -224,8 +330,16 @@ class CompoundMapPainter extends CustomPainter {
       ..strokeWidth = 3;
 
     // Island lagoon ring with the island in the middle.
-    final ring = Rect.fromCenter(center: const Offset(472, 488), width: 250, height: 130);
-    final island = Rect.fromCenter(center: const Offset(478, 487), width: 160, height: 76);
+    final ring = Rect.fromCenter(
+      center: const Offset(472, 488),
+      width: 250,
+      height: 130,
+    );
+    final island = Rect.fromCenter(
+      center: const Offset(478, 487),
+      width: 160,
+      height: 76,
+    );
     canvas.drawOval(ring, water);
     canvas.drawOval(ring, edge);
     canvas.drawOval(island, Paint()..color = _homes);
@@ -234,14 +348,23 @@ class CompoundMapPainter extends CustomPainter {
     final blk = Paint()..color = _block;
     for (var y = island.top + 6; y < island.bottom; y += 15) {
       for (var x = island.left + 6; x < island.right; x += 15) {
-        canvas.drawRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x, y, 10, 7), const Radius.circular(2)), blk);
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            Rect.fromLTWH(x, y, 10, 7),
+            const Radius.circular(2),
+          ),
+          blk,
+        );
       }
     }
     canvas.restore();
-    canvas.drawOval(island, Paint()
-      ..color = _homesEdge
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.2);
+    canvas.drawOval(
+      island,
+      Paint()
+        ..color = _homesEdge
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.2,
+    );
     // Bridge to the island.
     canvas.drawLine(
       const Offset(384, 528),
@@ -253,7 +376,11 @@ class CompoundMapPainter extends CustomPainter {
     );
 
     // Hotel lagoon.
-    final hotel = Rect.fromCenter(center: const Offset(540, 150), width: 130, height: 62);
+    final hotel = Rect.fromCenter(
+      center: const Offset(540, 150),
+      width: 130,
+      height: 62,
+    );
     canvas.drawOval(hotel, water);
     canvas.drawOval(hotel, edge);
 
@@ -269,7 +396,11 @@ class CompoundMapPainter extends CustomPainter {
       canvas.save();
       canvas.translate(c.dx, c.dy);
       canvas.rotate(rot);
-      final r = Rect.fromCenter(center: Offset.zero, width: rx * 2, height: ry * 2);
+      final r = Rect.fromCenter(
+        center: Offset.zero,
+        width: rx * 2,
+        height: ry * 2,
+      );
       canvas.drawOval(r, water);
       canvas.drawOval(r, edge..strokeWidth = 2);
       canvas.restore();
@@ -292,8 +423,11 @@ class CompoundMapPainter extends CustomPainter {
 
     // Hotel blocks around the hotel lagoon.
     for (final r in [
-      rr(470, 80, 520, 98), rr(540, 70, 600, 88), rr(590, 100, 612, 160),
-      rr(470, 175, 520, 192), rr(450, 110, 466, 160),
+      rr(470, 80, 520, 98),
+      rr(540, 70, 600, 88),
+      rr(590, 100, 612, 160),
+      rr(470, 175, 520, 192),
+      rr(450, 110, 466, 160),
     ]) {
       canvas.drawRRect(r, building);
       canvas.drawRRect(r, roof);
@@ -328,7 +462,11 @@ class CompoundMapPainter extends CustomPainter {
     }
 
     // Mixed use towers.
-    for (final r in [rr(330, 712, 398, 740), rr(350, 752, 418, 790), rr(332, 800, 395, 832)]) {
+    for (final r in [
+      rr(330, 712, 398, 740),
+      rr(350, 752, 418, 790),
+      rr(332, 800, 395, 832),
+    ]) {
       canvas.drawRRect(r, shop);
       canvas.drawRRect(r, roof..color = const Color(0xFFB2A9DA));
     }
@@ -368,13 +506,24 @@ class CompoundMapPainter extends CustomPainter {
     for (var i = 0; i < 70; i++) {
       final c = Offset(rnd.nextDouble() * 668, 120 + rnd.nextDouble() * 760);
       canvas.drawOval(
-          Rect.fromCenter(center: c, width: 18 + rnd.nextDouble() * 26, height: 4 + rnd.nextDouble() * 4),
-          p);
+        Rect.fromCenter(
+          center: c,
+          width: 18 + rnd.nextDouble() * 26,
+          height: 4 + rnd.nextDouble() * 4,
+        ),
+        p,
+      );
     }
   }
 
-  void _label(Canvas canvas, String text, Offset at, double size, Color color,
-      {bool italic = false}) {
+  void _label(
+    Canvas canvas,
+    String text,
+    Offset at,
+    double size,
+    Color color, {
+    bool italic = false,
+  }) {
     final tp = TextPainter(
       text: TextSpan(
         text: text,

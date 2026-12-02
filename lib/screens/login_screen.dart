@@ -179,10 +179,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         'Password',
                         Icons.lock_outline,
                         suffix: IconButton(
-                          tooltip:
-                              _obscure ? 'Show password' : 'Hide password',
-                          onPressed: () =>
-                              setState(() => _obscure = !_obscure),
+                          tooltip: _obscure ? 'Show password' : 'Hide password',
+                          onPressed: () => setState(() => _obscure = !_obscure),
                           icon: Icon(
                             _obscure
                                 ? Icons.visibility_outlined
@@ -303,10 +301,10 @@ class _SupportSheet extends StatelessWidget {
   final String message;
 
   IconData _icon(SupportContact c) => switch (c) {
-        SupportContact.hotline => Icons.call_outlined,
-        SupportContact.email => Icons.mail_outline,
-        SupportContact.whatsApp => Icons.chat_outlined,
-      };
+    SupportContact.hotline => Icons.call_outlined,
+    SupportContact.email => Icons.mail_outline,
+    SupportContact.whatsApp => Icons.chat_outlined,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -340,8 +338,10 @@ class _SupportSheet extends StatelessWidget {
             for (final c in SupportContact.values)
               Container(
                 margin: const EdgeInsets.only(bottom: 10),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: hapWarmTint,
                   borderRadius: BorderRadius.circular(8),

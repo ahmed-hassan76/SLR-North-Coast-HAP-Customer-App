@@ -43,10 +43,8 @@ class _IntroGateState extends State<IntroGate> {
           ),
         );
       },
-      layoutBuilder: (current, previous) => Stack(
-        fit: StackFit.expand,
-        children: [...previous, ?current],
-      ),
+      layoutBuilder: (current, previous) =>
+          Stack(fit: StackFit.expand, children: [...previous, ?current]),
       child: _showIntro
           ? IntroScreen(key: const ValueKey('intro'), onFinished: _finish)
           : KeyedSubtree(key: const ValueKey('app'), child: widget.child),
@@ -80,16 +78,19 @@ class _IntroScreenState extends State<IntroScreen> {
   void initState() {
     super.initState();
     _video.addListener(_onVideoTick);
-    _video.initialize().then((_) {
-      if (!mounted) return;
-      _video
-        ..setVolume(0)
-        ..play();
-      setState(() => _ready = true);
-    }).catchError((Object _) {
-      // No video found or it can't play: go straight to the app.
-      _finish();
-    });
+    _video
+        .initialize()
+        .then((_) {
+          if (!mounted) return;
+          _video
+            ..setVolume(0)
+            ..play();
+          setState(() => _ready = true);
+        })
+        .catchError((Object _) {
+          // No video found or it can't play: go straight to the app.
+          _finish();
+        });
   }
 
   @override

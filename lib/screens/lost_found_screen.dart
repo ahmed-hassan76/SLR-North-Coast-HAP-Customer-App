@@ -316,8 +316,9 @@ class _ReportFormState extends State<_ReportForm> {
             textCapitalization: TextCapitalization.sentences,
             style: const TextStyle(fontFamily: hapFont, color: hapNavy),
             decoration: hapField('Item', hint: 'e.g. Silver watch'),
-            validator: (v) =>
-                (v == null || v.trim().isEmpty) ? 'Tell us what you lost.' : null,
+            validator: (v) => (v == null || v.trim().isEmpty)
+                ? 'Tell us what you lost.'
+                : null,
           ),
           const SizedBox(height: 14),
           TextFormField(
@@ -340,7 +341,12 @@ class _ReportFormState extends State<_ReportForm> {
             spacing: 10,
             runSpacing: 10,
             children: [
-              for (final w in const ['Today', 'Yesterday', 'This week', 'Earlier'])
+              for (final w in const [
+                'Today',
+                'Yesterday',
+                'This week',
+                'Earlier',
+              ])
                 HapChoice(
                   label: w,
                   selected: _when == w,

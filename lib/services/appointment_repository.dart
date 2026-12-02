@@ -173,15 +173,92 @@ class AppointmentRepository {
     }
   }
 
+  Future<void> reschedule(
+    Appointment selected, {
+    required DateTime date,
+    required int startMinute,
+  }) async {
+    final resident = _resident;
+    final oldKey =
+        '${_slotsKey(selected.date, selected.department.id, selected.locationId ?? AppointmentConfig.office)}${selected.startMinute}';
+    final oldRaw = await storage.readRecord(oldKey);
+    if (oldRaw == null)
+      throw StateError('This appointment could not be found.');
+    final history = _history(oldRaw);
+    final current = Appointment.fromJson(history.last);
+    if (resident.id != current.resident.id ||
+        current.id != selected.id ||
+        !current.canRescheduleOn(clock()))
+      throw StateError(
+        'This appointment is no longer eligible for rescheduling.',
+      );
+    final day = calendarDay(date);
+    final start = DateTime(day.year, day.month, day.day, 0, startMinute);
+    final location = current.locationId ?? AppointmentConfig.office;
+    if (day == calendarDay(current.date) && startMinute == current.startMinute)
+      return;
+    if (day.isBefore(calendarDay(clock())) ||
+        !AppointmentConfig.isWorkingDay(day) ||
+        !AppointmentConfig.minutesFor(location).contains(startMinute) ||
+        !start.isAfter(clock()))
+      throw StateError('Choose an available appointment date and time.');
+    final newKey =
+        '${_slotsKey(day, current.department.id, location)}$startMinute';
+    final newRaw = await storage.readRecord(newKey);
+    final newHistory = newRaw == null
+        ? <Map<String, dynamic>>[]
+        : _history(newRaw);
+    if (newHistory.isNotEmpty && newHistory.last['cancelledAt'] == null)
+      throw StateError('This slot is unavailable. Choose another time.');
+    final updated = {
+      ...current.toJson(),
+      'date': _dayKey(day),
+      'startMinute': startMinute,
+      'endMinute': startMinute + AppointmentConfig.slotMinutes,
+    };
+    final cancelled = {
+      ...history.last,
+      'cancelledAt': clock().toUtc().toIso8601String(),
+    };
+    if (!await storage.compareAndSetRecord(
+      oldKey,
+      oldRaw,
+      jsonEncode([...history.take(history.length - 1), cancelled]),
+    ))
+      throw StateError('This appointment changed. Please try again.');
+    if (!await storage.compareAndSetRecord(
+      newKey,
+      newRaw,
+      jsonEncode([...newHistory, updated]),
+    )) {
+      await storage.compareAndSetRecord(
+        oldKey,
+        jsonEncode([...history.take(history.length - 1), cancelled]),
+        oldRaw,
+      );
+      throw StateError(
+        'This slot is unavailable. Your original appointment was restored.',
+      );
+    }
+  }
+
   Future<List<Appointment>> myAppointments() async {
     final resident = _resident;
     final raw = await storage.readRecords(_prefix);
-    final bookings = raw
+    final allBookings = raw
         .expand(_history)
         .map(Appointment.fromJson)
         .where((a) => a.resident.id == resident.id)
         .toList();
     final now = clock();
+    final byId = <String, Appointment>{};
+    for (final item in allBookings) {
+      final previous = byId[item.id];
+      if (previous == null ||
+          (previous.cancelledAt != null && item.cancelledAt == null))
+        byId[item.id] = item;
+    }
+    final bookings = byId.values.toList();
     bookings.sort((a, b) {
       final status = a.statusOn(now);
       final group = status.index.compareTo(b.statusOn(now).index);

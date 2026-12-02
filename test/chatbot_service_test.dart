@@ -126,11 +126,11 @@ void main() {
   test('appointment and stay cancellation direct residents to their respective bookings', () {
     expect(
       ChatbotService.answer(ChatbotService.detect('Can I cancel my booking?')),
-      'You can cancel your appointment through My Appointments (My branch visits in More). Select Cancel Appointment on the relevant booking. Cancellation is only available before the appointment date.',
+      'Open My requests in More, choose Appointments, and select Cancel Appointment on the relevant booking. Cancellation is only available before the appointment date.',
     );
     expect(
       ChatbotService.answer(ChatbotService.detect('How do I cancel my stay?')),
-      contains('My Stays'),
+      contains('My requests'),
     );
   });
 }

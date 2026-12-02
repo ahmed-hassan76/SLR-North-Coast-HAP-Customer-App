@@ -93,7 +93,11 @@ class _HomeTabState extends State<HomeTab> with SingleTickerProviderStateMixin {
                         const SizedBox(height: 14),
                         const _QuickActions(),
                         const SizedBox(height: 24),
-                        _UnitCard(unit: sampleUnit, waves: _waves, phase: live.phase),
+                        _UnitCard(
+                          unit: sampleUnit,
+                          waves: _waves,
+                          phase: live.phase,
+                        ),
                         const SizedBox(height: 28),
                         const _PaymentCard(installment: sampleInstallment),
                       ],
@@ -134,11 +138,11 @@ const _sceneHorizon = 0.80; // horizon height as a fraction of the scene
 
 /// Where the sun or moon sits in each scene (fraction of the scene).
 Offset _sceneLight(DayPhase p) => switch (p) {
-      DayPhase.morning => const Offset(.80, .34),
-      DayPhase.afternoon => const Offset(.84, .13),
-      DayPhase.golden => const Offset(.86, .745),
-      DayPhase.night => const Offset(.80, .30),
-    };
+  DayPhase.morning => const Offset(.80, .34),
+  DayPhase.afternoon => const Offset(.84, .13),
+  DayPhase.golden => const Offset(.86, .745),
+  DayPhase.night => const Offset(.80, .30),
+};
 
 String _sceneAsset(DayPhase p, bool overcast) {
   final name = switch (p) {
@@ -264,13 +268,16 @@ class _SeaHeader extends StatelessWidget {
                   GestureDetector(
                     onLongPress: kDebugMode
                         ? () {
-                            final label = WeatherService.instance.cycleDebugPhase();
+                            final label = WeatherService.instance
+                                .cycleDebugPhase();
                             ScaffoldMessenger.of(context)
                               ..hideCurrentSnackBar()
-                              ..showSnackBar(SnackBar(
-                                content: Text(label),
-                                duration: const Duration(seconds: 1),
-                              ));
+                              ..showSnackBar(
+                                SnackBar(
+                                  content: Text(label),
+                                  duration: const Duration(seconds: 1),
+                                ),
+                              );
                           }
                         : null,
                     child: Text(
@@ -304,24 +311,41 @@ class _SeaHeader extends StatelessWidget {
                     fit: BoxFit.scaleDown,
                     alignment: AlignmentDirectional.centerStart,
                     child: Semantics(
-                      label: '${sea.condition}, ${sea.airTemp} degrees. '
+                      label:
+                          '${sea.condition}, ${sea.airTemp} degrees. '
                           'Sea ${sea.seaTemp} degrees. ${_flagShort(sea.flag)}.',
                       excludeSemantics: true,
                       child: _GlassChip(
                         children: [
-                          Icon(_weatherIcon(live, phase), size: 16, color: _sunGlow),
+                          Icon(
+                            _weatherIcon(live, phase),
+                            size: 16,
+                            color: _sunGlow,
+                          ),
                           const SizedBox(width: 6),
                           Text('${sea.airTemp}°', style: _chipNumber),
                           const SizedBox(width: 12),
-                          Container(width: 1, height: 14, color: Colors.white24),
+                          Container(
+                            width: 1,
+                            height: 14,
+                            color: Colors.white24,
+                          ),
                           const SizedBox(width: 12),
                           const Icon(Icons.waves, size: 16, color: _sunGlow),
                           const SizedBox(width: 6),
                           Text('Sea ${sea.seaTemp}°', style: _chipNumber),
                           const SizedBox(width: 12),
-                          Container(width: 1, height: 14, color: Colors.white24),
+                          Container(
+                            width: 1,
+                            height: 14,
+                            color: Colors.white24,
+                          ),
                           const SizedBox(width: 12),
-                          Icon(Icons.flag, size: 16, color: _flagColor(sea.flag)),
+                          Icon(
+                            Icons.flag,
+                            size: 16,
+                            color: _flagColor(sea.flag),
+                          ),
                           const SizedBox(width: 6),
                           Text(_flagShort(sea.flag), style: _chipText),
                         ],
@@ -375,16 +399,16 @@ class _GlassChip extends StatelessWidget {
 }
 
 Color _flagColor(BeachFlag f) => switch (f) {
-      BeachFlag.green => const Color(0xFF5DBB63),
-      BeachFlag.yellow => const Color(0xFFF2C94C),
-      BeachFlag.red => hapMelon,
-    };
+  BeachFlag.green => const Color(0xFF5DBB63),
+  BeachFlag.yellow => const Color(0xFFF2C94C),
+  BeachFlag.red => hapMelon,
+};
 
 String _flagShort(BeachFlag f) => switch (f) {
-      BeachFlag.green => 'Green flag',
-      BeachFlag.yellow => 'Yellow flag',
-      BeachFlag.red => 'Red flag',
-    };
+  BeachFlag.green => 'Green flag',
+  BeachFlag.yellow => 'Yellow flag',
+  BeachFlag.red => 'Red flag',
+};
 
 /// Subtle live effects drawn over the scene image, lined up with it.
 class _LiveScenePainter extends CustomPainter {
@@ -406,7 +430,10 @@ class _LiveScenePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     // Same mapping as Image(fit: cover, alignment: topCenter).
-    final s = math.max(size.width / _sceneSize.width, size.height / _sceneSize.height);
+    final s = math.max(
+      size.width / _sceneSize.width,
+      size.height / _sceneSize.height,
+    );
     final dx = (size.width - _sceneSize.width * s) / 2;
     Offset map(double fx, double fy) =>
         Offset(dx + fx * _sceneSize.width * s, fy * _sceneSize.height * s);
@@ -416,20 +443,29 @@ class _LiveScenePainter extends CustomPainter {
     // Glints dancing on the light path across the water.
     if (sparkle && horizon < size.height) {
       final rnd = math.Random(21);
-      final glint = Paint()..color = (night ? const Color(0xFFE3ECF8) : const Color(0xFFFFF6DE));
+      final glint = Paint()
+        ..color = (night ? const Color(0xFFE3ECF8) : const Color(0xFFFFF6DE));
       for (var i = 0; i < 34; i++) {
-        final depth = math.pow(rnd.nextDouble(), 1.4).toDouble(); // 0 far → 1 near
+        final depth = math
+            .pow(rnd.nextDouble(), 1.4)
+            .toDouble(); // 0 far → 1 near
         final y = horizon + 3 + depth * (size.height - horizon - 3);
         final spread = 6 + depth * size.width * (night ? .06 : .1);
         final x = lightX + (rnd.nextDouble() * 2 - 1) * spread;
-        final on = math.max(0.0, math.sin((t * 3 + rnd.nextDouble()) * 2 * math.pi));
+        final on = math.max(
+          0.0,
+          math.sin((t * 3 + rnd.nextDouble()) * 2 * math.pi),
+        );
         final a = math.pow(on, 6).toDouble();
         if (a < .02) continue;
         final r = .6 + depth * 1.6;
         glint.color = glint.color.withValues(alpha: a * .9);
         canvas.drawCircle(Offset(x, y), r, glint);
-        canvas.drawLine(Offset(x - r * 3, y), Offset(x + r * 3, y),
-            glint..strokeWidth = .6);
+        canvas.drawLine(
+          Offset(x - r * 3, y),
+          Offset(x + r * 3, y),
+          glint..strokeWidth = .6,
+        );
       }
     }
 
@@ -437,7 +473,10 @@ class _LiveScenePainter extends CustomPainter {
     if (night && sparkle) {
       final rnd = math.Random(4);
       for (var i = 0; i < 14; i++) {
-        final p = Offset(rnd.nextDouble() * size.width, rnd.nextDouble() * horizon * .8);
+        final p = Offset(
+          rnd.nextDouble() * size.width,
+          rnd.nextDouble() * horizon * .8,
+        );
         final tw = .5 + .5 * math.sin((t * 2 + rnd.nextDouble()) * 2 * math.pi);
         canvas.drawCircle(
           p,
@@ -471,8 +510,11 @@ class _LiveScenePainter extends CustomPainter {
         final x0 = rnd.nextDouble() * (size.width + 60);
         final len = 9 + rnd.nextDouble() * 14;
         final speed = 7 + rnd.nextDouble() * 3;
-        final y = (rnd.nextDouble() * size.height + t * size.height * speed.roundToDouble()) %
-            (size.height + len) - len;
+        final y =
+            (rnd.nextDouble() * size.height +
+                    t * size.height * speed.roundToDouble()) %
+                (size.height + len) -
+            len;
         final x = x0 - (y / size.height) * 24;
         rain
           ..color = Colors.white.withValues(alpha: .10 + rnd.nextDouble() * .18)
@@ -505,14 +547,18 @@ class _SectionTitle extends StatelessWidget {
         children: [
           Container(width: 18, height: 2, color: hapWarmGrey),
           const SizedBox(width: 10),
-          Text(
-            text.toUpperCase(),
-            style: const TextStyle(
-              fontFamily: hapFont,
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 2.4,
-              color: hapNavy,
+          Expanded(
+            child: Text(
+              text.toUpperCase(),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontFamily: hapFont,
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 2.4,
+                color: hapNavy,
+              ),
             ),
           ),
         ],
@@ -551,14 +597,18 @@ class _Card extends StatelessWidget {
 /// My unit card colours for each part of the day. All keep white text
 /// readable (contrast 4.5:1 or better).
 List<Color> _unitCardColors(DayPhase p) => switch (p) {
-      DayPhase.morning => const [Color(0xFF1D5A91), Color(0xFF286699)],
-      DayPhase.afternoon => const [Color(0xFF123F73), Color(0xFF22659F)],
-      DayPhase.golden => const [Color(0xFF2B2A57), Color(0xFF6B4566)],
-      DayPhase.night => const [hapNavy, Color(0xFF0A2C55)],
-    };
+  DayPhase.morning => const [Color(0xFF1D5A91), Color(0xFF286699)],
+  DayPhase.afternoon => const [Color(0xFF123F73), Color(0xFF22659F)],
+  DayPhase.golden => const [Color(0xFF2B2A57), Color(0xFF6B4566)],
+  DayPhase.night => const [hapNavy, Color(0xFF0A2C55)],
+};
 
 class _UnitCard extends StatefulWidget {
-  const _UnitCard({required this.unit, required this.waves, required this.phase});
+  const _UnitCard({
+    required this.unit,
+    required this.waves,
+    required this.phase,
+  });
   final ResidentUnit unit;
   final Animation<double> waves;
   final DayPhase phase;
@@ -575,7 +625,9 @@ class _UnitCardState extends State<_UnitCard> {
     final total = unit.stages.length;
     // Sand accent: brand Warm Grey at night, a lighter sand on the brighter
     // daytime blues so labels stay readable.
-    final accent = widget.phase == DayPhase.night ? hapWarmGrey : const Color(0xFFE6CFAF);
+    final accent = widget.phase == DayPhase.night
+        ? hapWarmGrey
+        : const Color(0xFFE6CFAF);
     final next = unit.current;
 
     return ClipRRect(
@@ -596,7 +648,8 @@ class _UnitCardState extends State<_UnitCard> {
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: _unitCardColors(widget.phase).first.withValues(alpha: .25),
+                    color: _unitCardColors(widget.phase).first
+                        .withValues(alpha: .25),
                     blurRadius: 24,
                     offset: const Offset(0, 10),
                   ),
@@ -719,11 +772,7 @@ class _UnitCardState extends State<_UnitCard> {
                             color: accent.withValues(alpha: .2),
                             borderRadius: BorderRadius.circular(14),
                           ),
-                          child: Icon(
-                            Icons.schedule,
-                            color: accent,
-                            size: 20,
-                          ),
+                          child: Icon(Icons.schedule, color: accent, size: 20),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -817,7 +866,10 @@ class _CardWavesPainter extends CustomPainter {
       path
         ..lineTo(size.width, size.height)
         ..close();
-      canvas.drawPath(path, Paint()..color = Colors.white.withValues(alpha: alpha));
+      canvas.drawPath(
+        path,
+        Paint()..color = Colors.white.withValues(alpha: alpha),
+      );
     }
   }
 
@@ -1023,16 +1075,20 @@ const _emergencyNumbers = [
 Future<void> _dial(BuildContext context, String number) async {
   final ok = await launchUrl(Uri(scheme: 'tel', path: number));
   if (!ok && context.mounted) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Call $number from your phone')),
-    );
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text('Call $number from your phone')));
   }
 }
 
 void _showEmergency(BuildContext context) {
   const red = Color(0xFFC43A1F);
-  Widget tile(BuildContext sheet, IconData icon, String label, String number,
-      {bool primary = false}) {
+  Widget tile(
+    BuildContext sheet,
+    IconData icon,
+    String label,
+    String number, {
+    bool primary = false,
+  }) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Material(
@@ -1106,16 +1162,28 @@ void _showEmergency(BuildContext context) {
             const SizedBox(height: 6),
             const Text(
               'Tap a number to open your phone dialer.',
-              style: TextStyle(fontFamily: hapFont, fontSize: 13, color: hapInk),
+              style: TextStyle(
+                fontFamily: hapFont,
+                fontSize: 13,
+                color: hapInk,
+              ),
             ),
             const SizedBox(height: 16),
-            tile(sheet, _emergencyNumbers.first.icon, _emergencyNumbers.first.label,
-                _emergencyNumbers.first.number,
-                primary: true),
+            tile(
+              sheet,
+              _emergencyNumbers.first.icon,
+              _emergencyNumbers.first.label,
+              _emergencyNumbers.first.number,
+              primary: true,
+            ),
             for (final e in _emergencyNumbers.skip(1))
               tile(sheet, e.icon, e.label, e.number),
-            tile(sheet, Icons.support_agent, 'Resort hotline',
-                SupportContact.hotline.value),
+            tile(
+              sheet,
+              Icons.support_agent,
+              'Resort hotline',
+              SupportContact.hotline.value,
+            ),
             const SizedBox(height: 4),
             TextButton(
               onPressed: () {
@@ -1158,17 +1226,17 @@ void showRideRequest(BuildContext context) {
   const times = ['Now', 'In 15 min', 'In 30 min'];
 
   Widget label(String text) => Padding(
-        padding: const EdgeInsets.only(bottom: 6, top: 14),
-        child: Text(
-          text,
-          style: const TextStyle(
-            fontFamily: hapFont,
-            fontSize: 12.5,
-            fontWeight: FontWeight.w600,
-            color: hapInk,
-          ),
-        ),
-      );
+    padding: const EdgeInsets.only(bottom: 6, top: 14),
+    child: Text(
+      text,
+      style: const TextStyle(
+        fontFamily: hapFont,
+        fontSize: 12.5,
+        fontWeight: FontWeight.w600,
+        color: hapInk,
+      ),
+    ),
+  );
 
   showModalBottomSheet<void>(
     context: context,
@@ -1179,7 +1247,11 @@ void showRideRequest(BuildContext context) {
       builder: (sheet, setSheet) => SafeArea(
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(
-              24, 0, 24, 24 + MediaQuery.viewInsetsOf(sheet).bottom),
+            24,
+            0,
+            24,
+            24 + MediaQuery.viewInsetsOf(sheet).bottom,
+          ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1201,7 +1273,11 @@ void showRideRequest(BuildContext context) {
               const SizedBox(height: 6),
               const Text(
                 'A resort buggy will pick you up inside Swan Lake.',
-                style: TextStyle(fontFamily: hapFont, fontSize: 13, color: hapInk),
+                style: TextStyle(
+                  fontFamily: hapFont,
+                  fontSize: 13,
+                  color: hapInk,
+                ),
               ),
               label('Pickup'),
               DropdownButtonFormField<String>(
@@ -1238,7 +1314,9 @@ void showRideRequest(BuildContext context) {
                 children: [
                   IconButton.outlined(
                     tooltip: 'Fewer passengers',
-                    onPressed: riders > 1 ? () => setSheet(() => riders--) : null,
+                    onPressed: riders > 1
+                        ? () => setSheet(() => riders--)
+                        : null,
                     icon: const Icon(Icons.remove),
                   ),
                   SizedBox(
@@ -1256,7 +1334,9 @@ void showRideRequest(BuildContext context) {
                   ),
                   IconButton.outlined(
                     tooltip: 'More passengers',
-                    onPressed: riders < 6 ? () => setSheet(() => riders++) : null,
+                    onPressed: riders < 6
+                        ? () => setSheet(() => riders++)
+                        : null,
                     icon: const Icon(Icons.add),
                   ),
                 ],
@@ -1313,13 +1393,12 @@ void showRideRequest(BuildContext context) {
   );
 }
 
-
 void _showContacts(BuildContext context) {
   IconData icon(SupportContact c) => switch (c) {
-        SupportContact.hotline => Icons.call_outlined,
-        SupportContact.email => Icons.mail_outline,
-        SupportContact.whatsApp => Icons.chat_outlined,
-      };
+    SupportContact.hotline => Icons.call_outlined,
+    SupportContact.email => Icons.mail_outline,
+    SupportContact.whatsApp => Icons.chat_outlined,
+  };
   showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
@@ -1343,8 +1422,10 @@ void _showContacts(BuildContext context) {
             for (final c in SupportContact.values)
               Container(
                 margin: const EdgeInsets.only(bottom: 10),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: hapWarmTint,
                   borderRadius: BorderRadius.circular(16),
@@ -1399,11 +1480,14 @@ class _PaymentCard extends StatelessWidget {
             children: [
               const Expanded(child: _SectionTitle('Next installment')),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 5,
+                ),
                 decoration: BoxDecoration(
-                  color: (urgent ? hapMelon : hapWarmGrey)
-                      .withValues(alpha: .14),
+                  color: (urgent ? hapMelon : hapWarmGrey).withValues(
+                    alpha: .14,
+                  ),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(

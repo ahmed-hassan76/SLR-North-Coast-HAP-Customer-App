@@ -7,7 +7,7 @@ import 'services/stay_repository.dart';
 import 'services/submission_repository.dart';
 
 void main() {
-  final auth = MockAuthService();
+  final auth = MockAuthService.instance;
   runApp(
     PortalApp(
       auth: auth,

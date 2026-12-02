@@ -6,6 +6,7 @@ import '../config/customer_support_config.dart';
 import '../data/home_sample_data.dart';
 import '../models/resident.dart';
 import '../services/request_center.dart';
+import '../services/mock_auth_service.dart';
 import '../theme/portal_theme.dart';
 import '../widgets/customer_assistant.dart';
 import '../widgets/hap_ui.dart';
@@ -16,17 +17,23 @@ import 'notifications_screen.dart';
 /// More tab: a short, clean list — your activity, updates, help.
 /// (Service requests live in the Services tab.)
 class MoreTab extends StatelessWidget {
-  const MoreTab({super.key, required this.resident, required this.onLogout});
+  const MoreTab({
+    super.key,
+    required this.resident,
+    required this.onLogout,
+    this.auth,
+  });
+  final MockAuthService? auth;
   final Resident resident;
   final VoidCallback onLogout;
 
   @override
   Widget build(BuildContext context) {
+    final requestAuth = auth ??
+        (MockAuthService()..login(resident.phone, MockAuthService.demoPassword));
     final history = CustomerHelpSession.historyOf(context);
-    void push(Widget page) => Navigator.push(
-          context,
-          MaterialPageRoute<void>(builder: (_) => page),
-        );
+    void push(Widget page) =>
+        Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page));
     void route(String r) => Navigator.pushNamed(context, r);
 
     return Scaffold(
@@ -53,7 +60,7 @@ class MoreTab extends StatelessWidget {
                         _Row(
                           Icons.assignment_outlined,
                           'My requests',
-                          () => push(const MyRequestsScreen()),
+                          () => push(MyRequestsScreen(auth: requestAuth)),
                           badge: RequestCenter.instance.openCount,
                         ),
                         _Row(
@@ -85,10 +92,12 @@ class MoreTab extends StatelessWidget {
                         _Row(
                           Icons.call_outlined,
                           'Call customer care',
-                          () => launchUrl(Uri(
-                            scheme: 'tel',
-                            path: SupportContact.hotline.value,
-                          )),
+                          () => launchUrl(
+                            Uri(
+                              scheme: 'tel',
+                              path: SupportContact.hotline.value,
+                            ),
+                          ),
                           trailingText: SupportContact.hotline.value,
                         ),
                         if (history != null)
@@ -101,11 +110,7 @@ class MoreTab extends StatelessWidget {
                                   CustomerAssistant(history: history),
                             ),
                           ),
-                        _Row(
-                          Icons.help_outline,
-                          'FAQ',
-                          () => route('/faq'),
-                        ),
+                        _Row(Icons.help_outline, 'FAQ', () => route('/faq')),
                       ]),
                       _Section('Feedback', [
                         _Row(
@@ -216,9 +221,7 @@ class _Row {
                 width: 36,
                 height: 36,
                 decoration: BoxDecoration(
-                  color: danger
-                      ? hapMelon.withValues(alpha: .1)
-                      : hapWarmTint,
+                  color: danger ? hapMelon.withValues(alpha: .1) : hapWarmTint,
                   borderRadius: BorderRadius.circular(11),
                 ),
                 child: Icon(icon, color: color, size: 20),

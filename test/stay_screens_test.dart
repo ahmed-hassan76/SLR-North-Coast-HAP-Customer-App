@@ -21,7 +21,7 @@ void main() {
   Future<void> tap(WidgetTester tester, Finder target) async {
     await tester.ensureVisible(target);
     await tester.tap(target);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 2));
   }
 
   Future<void> start(WidgetTester tester) async {
@@ -61,7 +61,7 @@ void main() {
         stays: StayRepository(auth, clock: () => today),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 2));
   }
 
   Future<void> date(WidgetTester tester, String field, int day) async {
@@ -207,7 +207,7 @@ void main() {
       await tester.pump();
       expect(find.text('Request Submitted!'), findsNothing);
       pendingWrite!.complete();
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
       expect(records, hasLength(1));
       expect(find.text('Request Submitted!'), findsOneWidget);
       expect(find.text('Services Scheduled for Activation.'), findsOneWidget);

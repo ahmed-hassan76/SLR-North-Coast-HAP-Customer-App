@@ -45,6 +45,8 @@ class StayRequest {
   bool canCancelOn(DateTime now) =>
       cancelledAt == null && calendarDay(now).isBefore(arrival);
 
+  bool canRescheduleOn(DateTime now) => canCancelOn(now);
+
   Map<String, Object> toJson() => {
     'id': id,
     'residentId': resident.id,

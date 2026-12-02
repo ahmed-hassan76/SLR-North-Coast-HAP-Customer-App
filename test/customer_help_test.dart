@@ -30,15 +30,15 @@ void main() {
         repository: SubmissionRepository(auth),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 2));
     return auth;
   }
 
   Future<void> tap(WidgetTester tester, Finder target) async {
     await Scrollable.ensureVisible(tester.element(target), alignment: 0.4);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 2));
     await tester.tap(target);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 2));
   }
 
   testWidgets(
@@ -54,7 +54,7 @@ void main() {
           routes: {'/faq': (_) => const FaqScreen()},
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
       await tap(tester, find.text('FAQ'));
       expect(find.text('Frequently Asked Questions'), findsOneWidget);
       expect(find.textContaining('Demonstration'), findsNothing);
@@ -67,7 +67,7 @@ void main() {
                   item.question == 'Can I cancel my scheduled appointment?',
             )
             .answer,
-        'Yes. Open My branch visits in More and select Cancel Appointment. Cancellation is available only before the appointment date.',
+        'Yes. Open My requests in More, choose Appointments, and select Cancel Appointment. Cancellation is available only before the appointment date.',
       );
       for (final item in faqItems) {
         expect(find.text(item.question), findsOneWidget);
@@ -80,7 +80,7 @@ void main() {
         expect(find.text(contact.value), findsOneWidget);
       }
       await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
       expect(find.byType(MoreTab), findsOneWidget);
     },
   );
@@ -107,14 +107,14 @@ void main() {
       );
       await tester.enterText(input, '   ');
       await tester.testTextInput.receiveAction(TextInputAction.send);
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
       expect(
         find.text(ChatbotService.answer(ChatIntent.unknown)),
         findsNothing,
       );
       await tester.enterText(input, 'What is your email?');
       await tester.testTextInput.receiveAction(TextInputAction.send);
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
       expect(
         find.text(ChatbotService.answer(ChatIntent.support)),
         findsOneWidget,
@@ -138,11 +138,11 @@ void main() {
       );
       await tap(tester, find.byTooltip('Close assistant'));
       auth.logout();
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
       expect(find.text('FAQ'), findsNothing);
       expect(find.text('AI Assistant'), findsNothing);
       auth.login('01000000000', 'Demo1234');
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
       await tap(tester, find.text('AI Assistant'));
       expect(
         find.text(ChatbotService.answer(ChatIntent.greeting)),
@@ -160,7 +160,7 @@ void main() {
       await tap(tester, find.text('Open Form'));
       final submit = find.widgetWithText(FilledButton, 'Submit');
       await tester.ensureVisible(submit);
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
       final button = tester.getRect(submit);
       final faq = tester.getRect(find.widgetWithText(FilledButton, 'FAQ'));
       final assistant = tester.getRect(
@@ -177,7 +177,7 @@ void main() {
       }
       tester.view.viewInsets = const FakeViewPadding(bottom: 290);
       addTearDown(tester.view.resetViewInsets);
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
       expect(
         tester.getBottomRight(find.byTooltip('Send')).dy,
         lessThanOrEqualTo(size.height - 290),

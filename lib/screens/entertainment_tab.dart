@@ -44,7 +44,8 @@ class _EntertainmentTabState extends State<EntertainmentTab> {
     final today = DateTime(now.year, now.month, now.day);
     final events = eventsForWeek(today);
     final days = [
-      for (var d = 0; d < 7; d++) DateTime(today.year, today.month, today.day + d),
+      for (var d = 0; d < 7; d++)
+        DateTime(today.year, today.month, today.day + d),
     ];
 
     ResortEvent? next;
@@ -184,18 +185,28 @@ String _startsIn(ResortEvent e, DateTime now, DateTime today) {
 /// Category colours, all from the HAP brand book: Navy, Melon, Warm Grey,
 /// Pear and Violet (deeper tones where white text sits on them).
 List<Color> _categoryColors(EventCategory c) => switch (c) {
-      EventCategory.wellness => const [hapNavy, Color(0xFF12407A)], // Navy
-      EventCategory.kids => const [Color(0xFFB8381D), Color(0xFFE5583B)], // Melon
-      EventCategory.family => const [Color(0xFF7A5C44), Color(0xFFA3826A)], // Warm Grey
-      EventCategory.sports => const [Color(0xFF5F5F12), Color(0xFF7A7A1B)], // Pear
-      EventCategory.nightlife => const [Color(0xFF3A2E9E), hapViolet], // Violet
-      EventCategory.dining => const [Color(0xFF5E4534), Color(0xFF8C6A4F)], // deep Warm Grey
-    };
+  EventCategory.wellness => const [hapNavy, Color(0xFF12407A)], // Navy
+  EventCategory.kids => const [Color(0xFFB8381D), Color(0xFFE5583B)], // Melon
+  EventCategory.family => const [
+    Color(0xFF7A5C44),
+    Color(0xFFA3826A),
+  ], // Warm Grey
+  EventCategory.sports => const [Color(0xFF5F5F12), Color(0xFF7A7A1B)], // Pear
+  EventCategory.nightlife => const [Color(0xFF3A2E9E), hapViolet], // Violet
+  EventCategory.dining => const [
+    Color(0xFF5E4534),
+    Color(0xFF8C6A4F),
+  ], // deep Warm Grey
+};
 
 // ───────────────────────── Up next ─────────────────────────
 
 class _FeaturedEvent extends StatelessWidget {
-  const _FeaturedEvent({required this.event, required this.now, required this.today});
+  const _FeaturedEvent({
+    required this.event,
+    required this.now,
+    required this.today,
+  });
   final ResortEvent event;
   final DateTime now;
   final DateTime today;
@@ -206,7 +217,8 @@ class _FeaturedEvent extends StatelessWidget {
     final live = !now.isBefore(event.start);
     return Semantics(
       container: true,
-      label: 'Up next: ${event.title}, ${_startsIn(event, now, today)}, '
+      label:
+          'Up next: ${event.title}, ${_startsIn(event, now, today)}, '
           '${event.location}',
       child: ClipRRect(
         borderRadius: BorderRadius.circular(24),
@@ -250,7 +262,9 @@ class _FeaturedEvent extends StatelessWidget {
                         const Spacer(),
                         Container(
                           padding: const EdgeInsets.symmetric(
-                              horizontal: 10, vertical: 5),
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
                           decoration: BoxDecoration(
                             color: live
                                 ? const Color(0xFF5DBB63)
@@ -334,7 +348,8 @@ class _DayStrip extends StatelessWidget {
           return Semantics(
             button: true,
             selected: on,
-            label: '${i == 0 ? 'Today' : _dayLabel(d, days.first)}, '
+            label:
+                '${i == 0 ? 'Today' : _dayLabel(d, days.first)}, '
                 '${counts[i]} events',
             excludeSemantics: true,
             child: InkWell(
@@ -459,7 +474,10 @@ class _EventCard extends StatelessWidget {
                     Text(
                       _length(event.duration),
                       style: const TextStyle(
-                          fontFamily: hapFont, fontSize: 11.5, color: hapInk),
+                        fontFamily: hapFont,
+                        fontSize: 11.5,
+                        color: hapInk,
+                      ),
                     ),
                   ],
                 ),
@@ -483,7 +501,11 @@ class _EventCard extends StatelessWidget {
                             ),
                             borderRadius: BorderRadius.circular(12),
                           ),
-                          child: Icon(event.icon, color: Colors.white, size: 21),
+                          child: Icon(
+                            event.icon,
+                            color: Colors.white,
+                            size: 21,
+                          ),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -515,10 +537,13 @@ class _EventCard extends StatelessWidget {
                         if (live || ended)
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 4),
+                              horizontal: 8,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: live
-                                  ? const Color(0xFF5DBB63).withValues(alpha: .14)
+                                  ? const Color(0xFF5DBB63)
+                                        .withValues(alpha: .14)
                                   : hapWarmTint,
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -560,7 +585,9 @@ class _EventCard extends StatelessWidget {
                         for (final tag in tags)
                           Container(
                             padding: const EdgeInsets.symmetric(
-                                horizontal: 9, vertical: 4),
+                              horizontal: 9,
+                              vertical: 4,
+                            ),
                             decoration: BoxDecoration(
                               color: hapWarmTint,
                               borderRadius: BorderRadius.circular(10),
@@ -591,7 +618,11 @@ class _EventCard extends StatelessWidget {
 }
 
 class _InfoLine extends StatelessWidget {
-  const _InfoLine({required this.icon, required this.text, required this.color});
+  const _InfoLine({
+    required this.icon,
+    required this.text,
+    required this.color,
+  });
   final IconData icon;
   final String text;
   final Color color;

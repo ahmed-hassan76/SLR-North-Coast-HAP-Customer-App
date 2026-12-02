@@ -28,8 +28,9 @@ class PortalScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final wide = MediaQuery.sizeOf(context).width >= 760;
-    final history =
-        showHelpButtons ? CustomerHelpSession.historyOf(context) : null;
+    final history = showHelpButtons
+        ? CustomerHelpSession.historyOf(context)
+        : null;
     final vPad = wide ? 44.0 : 22.0;
     final content = Center(
       child: ConstrainedBox(
@@ -46,8 +47,10 @@ class PortalScaffold extends StatelessWidget {
               ),
               child: ConstrainedBox(
                 constraints: BoxConstraints(
-                  minHeight: (viewport.maxHeight - vPad * 2)
-                      .clamp(0.0, double.infinity),
+                  minHeight: (viewport.maxHeight - vPad * 2).clamp(
+                    0.0,
+                    double.infinity,
+                  ),
                 ),
                 child: content,
               ),

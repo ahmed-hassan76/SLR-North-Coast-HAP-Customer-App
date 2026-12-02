@@ -14,7 +14,14 @@ import 'local_records_android.dart'
 /// the portal's existing in-session tracking.
 enum RequestKind { technical, siteVisit, resale, lostItem, claim, direct }
 
-enum RequestStatus { submitted, inProgress, scheduled, closed, pendingFollowUp }
+enum RequestStatus {
+  submitted,
+  inProgress,
+  scheduled,
+  closed,
+  pendingFollowUp,
+  cancelled,
+}
 
 extension RequestStatusX on RequestStatus {
   String get label => switch (this) {
@@ -23,6 +30,7 @@ extension RequestStatusX on RequestStatus {
     RequestStatus.inProgress => 'In progress',
     RequestStatus.scheduled => 'Scheduled',
     RequestStatus.closed => 'Closed',
+    RequestStatus.cancelled => 'Cancelled',
   };
 }
 
@@ -37,6 +45,8 @@ class ServiceRequest {
     this.scheduledFor,
     this.action,
     this.residentId,
+    this.id,
+    this.cancelledAt,
   });
   final String reference;
   final RequestKind kind;
@@ -45,6 +55,8 @@ class ServiceRequest {
   final DateTime createdAt;
   RequestStatus status;
   final String? scheduledFor, action, residentId;
+  final String? id;
+  final DateTime? cancelledAt;
 }
 
 class RequestCenter extends ChangeNotifier {
@@ -82,11 +94,17 @@ class RequestCenter extends ChangeNotifier {
     title: m['serviceName'] as String,
     details: m['details'] as String,
     createdAt: DateTime.parse(m['submittedAt'] as String).toLocal(),
-    status: m['followUpRequired'] == true
+    status: m['cancelledAt'] != null
+        ? RequestStatus.cancelled
+        : m['followUpRequired'] == true
         ? RequestStatus.pendingFollowUp
         : RequestStatus.submitted,
     action: m['action'] as String?,
     residentId: m['residentId'] as String,
+    id: m['reference'] as String,
+    cancelledAt: m['cancelledAt'] == null
+        ? null
+        : DateTime.parse(m['cancelledAt'] as String),
   );
 
   Future<void> loadFor(String id) async {
@@ -147,6 +165,26 @@ class RequestCenter extends ChangeNotifier {
     if (_residentId == resident.id) _direct[id] = result;
     notifyListeners();
     return result;
+  }
+
+  Future<void> cancelRequest(String id) async {
+    final residentId = _residentId;
+    if (residentId == null) throw StateError('Please sign in again.');
+    final key = '${_prefix(residentId)}$id';
+    final raw = await storage.readRecord(key);
+    if (raw == null) throw StateError('This request could not be found.');
+    final data = jsonDecode(raw) as Map<String, dynamic>;
+    final status =
+        data['status'] ??
+        (data['followUpRequired'] == true ? 'pendingFollowUp' : 'submitted');
+    if (data['residentId'] != residentId ||
+        data['cancelledAt'] != null ||
+        !const ['submitted', 'pending', 'pendingFollowUp'].contains(status))
+      throw StateError('This request is no longer eligible for cancellation.');
+    data['cancelledAt'] = DateTime.now().toUtc().toIso8601String();
+    if (!await storage.compareAndSetRecord(key, raw, jsonEncode(data)))
+      throw StateError('This request changed. Please try again.');
+    await loadFor(residentId);
   }
 
   ServiceRequest add({

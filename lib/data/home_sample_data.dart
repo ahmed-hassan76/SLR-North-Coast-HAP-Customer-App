@@ -23,8 +23,9 @@ class ResidentUnit {
   final List<UnitStage> stages;
 
   int get completed => stages.where((s) => s.done).length;
-  UnitStage? get current =>
-      stages.where((s) => !s.done).isEmpty ? null : stages.firstWhere((s) => !s.done);
+  UnitStage? get current => stages.where((s) => !s.done).isEmpty
+      ? null
+      : stages.firstWhere((s) => !s.done);
 }
 
 enum BeachFlag { green, yellow, red }

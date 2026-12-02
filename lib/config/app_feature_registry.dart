@@ -12,6 +12,7 @@ enum ChatIntent {
   departmentServices,
   directServices,
   appointmentBooking,
+  requestManagement,
   track,
   plan,
   complaint,
@@ -203,7 +204,7 @@ const cancellationFeature = AppFeature(
       [
         FaqItem(
           'How do I cancel a scheduled stay?',
-          'Open My Stays and select Cancel Stay on an eligible request. Cancellation is only available before your scheduled arrival date.',
+          'Open My requests in More, choose Stays, and select Cancel Stay on an eligible request. Cancellation is only available before your scheduled arrival date.',
         ),
       ],
       [
@@ -217,7 +218,50 @@ const cancellationFeature = AppFeature(
         'stay cancellation',
       ],
       aliases: [],
-      chatReply: 'Open My Stays and select Cancel Stay on the relevant request. Cancellation is available only before the arrival date.',
+      chatReply: 'Open My requests in More, choose Stays, and select Cancel Stay on the relevant request. Cancellation is available only before the arrival date.',
+    ),
+  ],
+);
+
+final requestManagementFeature = AppFeature(
+  'My Requests',
+  'View and manage appointments, stays and app service requests.',
+  '/my-requests',
+  [
+    FeatureTopic(
+      ChatIntent.requestManagement,
+      [
+        FaqItem(
+          'Where can I view all my requests?',
+          'Open My requests in More and choose Appointments, Stays, or Services.',
+        ),
+        FaqItem(
+          'Can I reschedule an appointment or stay?',
+          'Yes. Open My requests and choose Reschedule. You can reschedule before the appointment date or stay arrival date.',
+        ),
+        FaqItem(
+          'Can I cancel a direct service request?',
+          'Open My requests, choose Services, and select Cancel Request while its status is Submitted or Pending.',
+        ),
+        FaqItem(
+          'When can I reschedule or cancel a stay?',
+          'Changes are available before the stay arrival date. Open My requests and choose Stays.',
+        ),
+      ],
+      [
+        'my requests',
+        'reschedule appointment',
+        'reschedule stay',
+        'cancel request',
+        'cancel service request',
+        'cancel app service',
+        'cancel qr request',
+        'cancel work permit',
+        'stay reschedule',
+        'appointment reschedule',
+      ],
+      aliases: ['reschedule', 'my requests'],
+      chatReply: 'Open My requests in More. Appointments and stays can be rescheduled before their date. Submitted or pending service requests can be cancelled there.',
     ),
   ],
 );
@@ -377,7 +421,7 @@ const myAppointmentsFeature = AppFeature(
       [
         FaqItem(
           'Can I cancel my scheduled appointment?',
-          'Yes. Open My branch visits in More and select Cancel Appointment. Cancellation is available only before the appointment date.',
+          'Yes. Open My requests in More, choose Appointments, and select Cancel Appointment. Cancellation is available only before the appointment date.',
         ),
       ],
       [
@@ -391,14 +435,14 @@ const myAppointmentsFeature = AppFeature(
         'do not need appointment',
         'no longer need appointment',
       ],
-      chatReply: 'You can cancel your appointment through My Appointments (My branch visits in More). Select Cancel Appointment on the relevant booking. Cancellation is only available before the appointment date.',
+      chatReply: 'Open My requests in More, choose Appointments, and select Cancel Appointment on the relevant booking. Cancellation is only available before the appointment date.',
     ),
     FeatureTopic(
       ChatIntent.appointmentTracking,
       [
         FaqItem(
           'Where can I view my appointments?',
-          'Open My branch visits in More to view your scheduled bookings.',
+          'Open My requests in More and choose Appointments to view your bookings.',
         ),
       ],
       [
@@ -456,6 +500,7 @@ final appFeatures = [
   appointmentFeature,
   myAppointmentsFeature,
   supportFeature,
+  requestManagementFeature,
 ];
 final topicsByIntent = {
   for (final feature in appFeatures)

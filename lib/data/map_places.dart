@@ -35,7 +35,8 @@ const resortAnchor = Offset(330, 480);
   final north = (resortAnchor.dy - ref.dy) * metersPerMapPixel;
   return (
     lat: resortLatitude + north / 111320,
-    lng: resortLongitude +
+    lng:
+        resortLongitude +
         east / (111320 * math.cos(resortLatitude * math.pi / 180)),
   );
 }
@@ -81,70 +82,280 @@ class MapPlace {
 }
 
 const mapPlaces = <MapPlace>[
-  MapPlace(id: myUnitPlaceId, name: 'My unit · Villa B-214', kind: PlaceKind.mine,
-      at: Offset(150, 282), via: 'villasW', description: 'Your standalone villa.'),
+  MapPlace(
+    id: myUnitPlaceId,
+    name: 'My unit · Villa B-214',
+    kind: PlaceKind.mine,
+    at: Offset(150, 282),
+    via: 'villasW',
+    description: 'Your standalone villa.',
+  ),
   // Homes
-  MapPlace(id: 'villas', name: 'Villas (VLA / VLB / VLC)', kind: PlaceKind.home,
-      at: Offset(175, 340), via: 'villasW', description: 'Standalone villa clusters around the lagoons.'),
-  MapPlace(id: 'single_storey_villas', name: 'Single storey villas', kind: PlaceKind.home,
-      at: Offset(180, 190), via: 'nw', description: 'Single-level villas near the beach.'),
-  MapPlace(id: 'branded_villas', name: 'Branded villas', kind: PlaceKind.home,
-      at: Offset(468, 282), via: 'bv', description: 'Uphill branded villas with sea views.'),
-  MapPlace(id: 'cabins', name: 'Cabins', kind: PlaceKind.home,
-      at: Offset(292, 138), via: 'r4', description: 'Beachfront cabins.'),
-  MapPlace(id: 'townhouses', name: 'Townhouses', kind: PlaceKind.home,
-      at: Offset(220, 503), via: 'w2', description: '4-unit and 6-unit townhouse clusters.'),
-  MapPlace(id: 'chalets_junior', name: 'Chalets (Junior 2BR)', kind: PlaceKind.home,
-      at: Offset(210, 606), via: 'w4', description: 'Two-bedroom chalets.'),
-  MapPlace(id: 'chalets_senior', name: 'Chalets (Senior 3BR)', kind: PlaceKind.home,
-      at: Offset(510, 593), via: 'e3', description: 'Three-bedroom chalets.'),
-  MapPlace(id: 'chalets_sa', name: 'Chalets (SA)', kind: PlaceKind.home,
-      at: Offset(485, 668), via: 'e2', description: 'Chalets near the south lagoon.'),
-  MapPlace(id: 'branded_apartments', name: 'Branded apartments', kind: PlaceKind.home,
-      at: Offset(180, 706), via: 'w6', description: 'Branded apartment buildings.'),
+  MapPlace(
+    id: 'villas',
+    name: 'Villas (VLA / VLB / VLC)',
+    kind: PlaceKind.home,
+    at: Offset(175, 340),
+    via: 'villasW',
+    description: 'Standalone villa clusters around the lagoons.',
+  ),
+  MapPlace(
+    id: 'single_storey_villas',
+    name: 'Single storey villas',
+    kind: PlaceKind.home,
+    at: Offset(180, 190),
+    via: 'nw',
+    description: 'Single-level villas near the beach.',
+  ),
+  MapPlace(
+    id: 'branded_villas',
+    name: 'Branded villas',
+    kind: PlaceKind.home,
+    at: Offset(468, 282),
+    via: 'bv',
+    description: 'Uphill branded villas with sea views.',
+  ),
+  MapPlace(
+    id: 'cabins',
+    name: 'Cabins',
+    kind: PlaceKind.home,
+    at: Offset(292, 138),
+    via: 'r4',
+    description: 'Beachfront cabins.',
+  ),
+  MapPlace(
+    id: 'townhouses',
+    name: 'Townhouses',
+    kind: PlaceKind.home,
+    at: Offset(220, 503),
+    via: 'w2',
+    description: '4-unit and 6-unit townhouse clusters.',
+  ),
+  MapPlace(
+    id: 'chalets_junior',
+    name: 'Chalets (Junior 2BR)',
+    kind: PlaceKind.home,
+    at: Offset(210, 606),
+    via: 'w4',
+    description: 'Two-bedroom chalets.',
+  ),
+  MapPlace(
+    id: 'chalets_senior',
+    name: 'Chalets (Senior 3BR)',
+    kind: PlaceKind.home,
+    at: Offset(510, 593),
+    via: 'e3',
+    description: 'Three-bedroom chalets.',
+  ),
+  MapPlace(
+    id: 'chalets_sa',
+    name: 'Chalets (SA)',
+    kind: PlaceKind.home,
+    at: Offset(485, 668),
+    via: 'e2',
+    description: 'Chalets near the south lagoon.',
+  ),
+  MapPlace(
+    id: 'branded_apartments',
+    name: 'Branded apartments',
+    kind: PlaceKind.home,
+    at: Offset(180, 706),
+    via: 'w6',
+    description: 'Branded apartment buildings.',
+  ),
   // Leisure
-  MapPlace(id: 'clubhouse', name: 'Clubhouse', kind: PlaceKind.leisure, icon: Icons.local_cafe_outlined,
-      at: Offset(380, 392), via: 'clubE', description: 'Main pool, terrace, restaurant and resident lounge.'),
-  MapPlace(id: 'island', name: 'Island', kind: PlaceKind.leisure, icon: Icons.landscape_outlined,
-      at: Offset(478, 487), via: 'bridge', description: 'Homes on the lagoon island, reached by bridge.'),
-  MapPlace(id: 'lagoon', name: 'Swimmable lagoon', kind: PlaceKind.leisure, icon: Icons.pool,
-      at: Offset(392, 468), via: 'e1', description: 'Crystal lagoon around the island.'),
-  MapPlace(id: 'courts', name: 'Sports courts', kind: PlaceKind.leisure, icon: Icons.sports_tennis,
-      at: Offset(352, 612), via: 'courtsJ', description: 'Padel and tennis courts.'),
-  MapPlace(id: 'beach', name: 'Beach', kind: PlaceKind.leisure, icon: Icons.beach_access_outlined,
-      at: Offset(430, 92), via: 'beachN', description: 'The Mediterranean shore of Swan Lake.'),
-  MapPlace(id: 'hotel', name: 'Hotel', kind: PlaceKind.leisure, icon: Icons.hotel_outlined,
-      at: Offset(570, 140), via: 'hotelGate', description: 'Resort hotel with 470 keys.'),
+  MapPlace(
+    id: 'clubhouse',
+    name: 'Clubhouse',
+    kind: PlaceKind.leisure,
+    icon: Icons.local_cafe_outlined,
+    at: Offset(380, 392),
+    via: 'clubE',
+    description: 'Main pool, terrace, restaurant and resident lounge.',
+  ),
+  MapPlace(
+    id: 'island',
+    name: 'Island',
+    kind: PlaceKind.leisure,
+    icon: Icons.landscape_outlined,
+    at: Offset(478, 487),
+    via: 'bridge',
+    description: 'Homes on the lagoon island, reached by bridge.',
+  ),
+  MapPlace(
+    id: 'lagoon',
+    name: 'Swimmable lagoon',
+    kind: PlaceKind.leisure,
+    icon: Icons.pool,
+    at: Offset(392, 468),
+    via: 'e1',
+    description: 'Crystal lagoon around the island.',
+  ),
+  MapPlace(
+    id: 'courts',
+    name: 'Sports courts',
+    kind: PlaceKind.leisure,
+    icon: Icons.sports_tennis,
+    at: Offset(352, 612),
+    via: 'courtsJ',
+    description: 'Padel and tennis courts.',
+  ),
+  MapPlace(
+    id: 'beach',
+    name: 'Beach',
+    kind: PlaceKind.leisure,
+    icon: Icons.beach_access_outlined,
+    at: Offset(430, 92),
+    via: 'beachN',
+    description: 'The Mediterranean shore of Swan Lake.',
+  ),
+  MapPlace(
+    id: 'hotel',
+    name: 'Hotel',
+    kind: PlaceKind.leisure,
+    icon: Icons.hotel_outlined,
+    at: Offset(570, 140),
+    via: 'hotelGate',
+    description: 'Resort hotel with 470 keys.',
+  ),
   // Services
-  MapPlace(id: 'main_gate', name: 'Main gate', kind: PlaceKind.services, icon: Icons.door_sliding_outlined,
-      at: Offset(293, 842), via: 'gate', description: 'Entrance from the International Coastal Road.'),
-  MapPlace(id: 'commercial', name: 'Commercial strip', kind: PlaceKind.services, icon: Icons.storefront_outlined,
-      at: Offset(165, 775), via: 'commercialN', description: 'Shops, cafés and daily needs.'),
-  MapPlace(id: 'mixed_use', name: 'Mixed use', kind: PlaceKind.services, icon: Icons.apartment_outlined,
-      at: Offset(360, 765), via: 'mixedN', description: 'Offices, services and dining.'),
-  MapPlace(id: 'utilities', name: 'Utilities', kind: PlaceKind.services, icon: Icons.bolt_outlined,
-      at: Offset(490, 717), via: 'e2', description: 'Compound utilities building.'),
+  MapPlace(
+    id: 'main_gate',
+    name: 'Main gate',
+    kind: PlaceKind.services,
+    icon: Icons.door_sliding_outlined,
+    at: Offset(293, 842),
+    via: 'gate',
+    description: 'Entrance from the International Coastal Road.',
+  ),
+  MapPlace(
+    id: 'commercial',
+    name: 'Commercial strip',
+    kind: PlaceKind.services,
+    icon: Icons.storefront_outlined,
+    at: Offset(165, 775),
+    via: 'commercialN',
+    description: 'Shops, cafés and daily needs.',
+  ),
+  MapPlace(
+    id: 'mixed_use',
+    name: 'Mixed use',
+    kind: PlaceKind.services,
+    icon: Icons.apartment_outlined,
+    at: Offset(360, 765),
+    via: 'mixedN',
+    description: 'Offices, services and dining.',
+  ),
+  MapPlace(
+    id: 'utilities',
+    name: 'Utilities',
+    kind: PlaceKind.services,
+    icon: Icons.bolt_outlined,
+    at: Offset(490, 717),
+    via: 'e2',
+    description: 'Compound utilities building.',
+  ),
   // Event venues (shown when an event points to them)
-  MapPlace(id: 'main_pool', name: 'Main pool · Clubhouse', kind: PlaceKind.leisure, icon: Icons.pool,
-      at: Offset(405, 412), via: 'clubE', hidden: true, description: 'Pool deck at the Clubhouse.'),
-  MapPlace(id: 'clubhouse_terrace', name: 'Clubhouse terrace', kind: PlaceKind.leisure, icon: Icons.deck_outlined,
-      at: Offset(395, 380), via: 'clubE', hidden: true, description: 'Terrace at the Clubhouse.'),
-  MapPlace(id: 'clubhouse_lawn', name: 'Clubhouse lawn', kind: PlaceKind.leisure, icon: Icons.grass,
-      at: Offset(350, 420), via: 'clubE', hidden: true, description: 'Lawn beside the Clubhouse.'),
-  MapPlace(id: 'kids_club', name: 'Kids club', kind: PlaceKind.leisure, icon: Icons.child_care_outlined,
-      at: Offset(352, 378), via: 'clubE', hidden: true, description: 'Kids club next to the Clubhouse.'),
-  MapPlace(id: 'kids_pool', name: 'Kids pool', kind: PlaceKind.leisure, icon: Icons.pool,
-      at: Offset(420, 420), via: 'clubE', hidden: true, description: 'Shallow pool for children.'),
-  MapPlace(id: 'sports_courts', name: 'Sports courts', kind: PlaceKind.leisure, icon: Icons.sports_tennis,
-      at: Offset(352, 612), via: 'courtsJ', hidden: true, description: 'Padel and tennis courts.'),
-  MapPlace(id: 'main_beach', name: 'Main beach', kind: PlaceKind.leisure, icon: Icons.beach_access_outlined,
-      at: Offset(430, 92), via: 'beachN', hidden: true, description: 'Main beach.'),
-  MapPlace(id: 'beach_promenade', name: 'Beach promenade', kind: PlaceKind.leisure, icon: Icons.directions_walk,
-      at: Offset(250, 110), via: 'beachN', hidden: true, description: 'Walkway along the shore.'),
-  MapPlace(id: 'beach_restaurant', name: 'Beach restaurant', kind: PlaceKind.leisure, icon: Icons.restaurant,
-      at: Offset(365, 112), via: 'beachN', hidden: true, description: 'Restaurant on the beach.'),
-  MapPlace(id: 'beach_lawn', name: 'Beach lawn cinema', kind: PlaceKind.leisure, icon: Icons.movie_outlined,
-      at: Offset(330, 125), via: 'beachN', hidden: true, description: 'Outdoor screen on the beach lawn.'),
+  MapPlace(
+    id: 'main_pool',
+    name: 'Main pool · Clubhouse',
+    kind: PlaceKind.leisure,
+    icon: Icons.pool,
+    at: Offset(405, 412),
+    via: 'clubE',
+    hidden: true,
+    description: 'Pool deck at the Clubhouse.',
+  ),
+  MapPlace(
+    id: 'clubhouse_terrace',
+    name: 'Clubhouse terrace',
+    kind: PlaceKind.leisure,
+    icon: Icons.deck_outlined,
+    at: Offset(395, 380),
+    via: 'clubE',
+    hidden: true,
+    description: 'Terrace at the Clubhouse.',
+  ),
+  MapPlace(
+    id: 'clubhouse_lawn',
+    name: 'Clubhouse lawn',
+    kind: PlaceKind.leisure,
+    icon: Icons.grass,
+    at: Offset(350, 420),
+    via: 'clubE',
+    hidden: true,
+    description: 'Lawn beside the Clubhouse.',
+  ),
+  MapPlace(
+    id: 'kids_club',
+    name: 'Kids club',
+    kind: PlaceKind.leisure,
+    icon: Icons.child_care_outlined,
+    at: Offset(352, 378),
+    via: 'clubE',
+    hidden: true,
+    description: 'Kids club next to the Clubhouse.',
+  ),
+  MapPlace(
+    id: 'kids_pool',
+    name: 'Kids pool',
+    kind: PlaceKind.leisure,
+    icon: Icons.pool,
+    at: Offset(420, 420),
+    via: 'clubE',
+    hidden: true,
+    description: 'Shallow pool for children.',
+  ),
+  MapPlace(
+    id: 'sports_courts',
+    name: 'Sports courts',
+    kind: PlaceKind.leisure,
+    icon: Icons.sports_tennis,
+    at: Offset(352, 612),
+    via: 'courtsJ',
+    hidden: true,
+    description: 'Padel and tennis courts.',
+  ),
+  MapPlace(
+    id: 'main_beach',
+    name: 'Main beach',
+    kind: PlaceKind.leisure,
+    icon: Icons.beach_access_outlined,
+    at: Offset(430, 92),
+    via: 'beachN',
+    hidden: true,
+    description: 'Main beach.',
+  ),
+  MapPlace(
+    id: 'beach_promenade',
+    name: 'Beach promenade',
+    kind: PlaceKind.leisure,
+    icon: Icons.directions_walk,
+    at: Offset(250, 110),
+    via: 'beachN',
+    hidden: true,
+    description: 'Walkway along the shore.',
+  ),
+  MapPlace(
+    id: 'beach_restaurant',
+    name: 'Beach restaurant',
+    kind: PlaceKind.leisure,
+    icon: Icons.restaurant,
+    at: Offset(365, 112),
+    via: 'beachN',
+    hidden: true,
+    description: 'Restaurant on the beach.',
+  ),
+  MapPlace(
+    id: 'beach_lawn',
+    name: 'Beach lawn cinema',
+    kind: PlaceKind.leisure,
+    icon: Icons.movie_outlined,
+    at: Offset(330, 125),
+    via: 'beachN',
+    hidden: true,
+    description: 'Outdoor screen on the beach lawn.',
+  ),
 ];
 
 MapPlace? placeById(String id) {
@@ -204,14 +415,18 @@ const _edges = <(String, String)>[
 
 /// Road segments for drawing the map; `main` marks the central boulevard.
 const _mainRoad = {
-  ('gate', 'r1'), ('r1', 'courtsJ'), ('courtsJ', 'r2'), ('r2', 'n300'),
-  ('n300', 'r4'), ('r4', 'beachN'),
+  ('gate', 'r1'),
+  ('r1', 'courtsJ'),
+  ('courtsJ', 'r2'),
+  ('r2', 'n300'),
+  ('n300', 'r4'),
+  ('r4', 'beachN'),
 };
 
 List<({Offset a, Offset b, bool main})> get mapRoadSegments => [
-      for (final (x, y) in _edges)
-        (a: _nodes[x]!, b: _nodes[y]!, main: _mainRoad.contains((x, y))),
-    ];
+  for (final (x, y) in _edges)
+    (a: _nodes[x]!, b: _nodes[y]!, main: _mainRoad.contains((x, y))),
+];
 
 /// Names for turn-by-turn instructions at the main junctions.
 const junctionNames = <String, String>{
@@ -229,7 +444,11 @@ const junctionNames = <String, String>{
 const roundaboutNodes = {'r1', 'r2', 'r4'};
 
 /// Roundabouts on the boulevard.
-List<Offset> get mapRoundabouts => [_nodes['r1']!, _nodes['r2']!, _nodes['r4']!];
+List<Offset> get mapRoundabouts => [
+  _nodes['r1']!,
+  _nodes['r2']!,
+  _nodes['r4']!,
+];
 
 /// A route between two places along the compound roads.
 class MapRoute {
@@ -261,8 +480,7 @@ MapRoute routeBetween(MapPlace from, MapPlace to) {
   final queue = SplayTreeSet<(double, String)>((x, y) {
     final c = x.$1.compareTo(y.$1);
     return c != 0 ? c : x.$2.compareTo(y.$2);
-  })
-    ..add((0, from.via));
+  })..add((0, from.via));
   while (queue.isNotEmpty) {
     final (cost, node) = queue.first;
     queue.remove(queue.first);

@@ -49,6 +49,8 @@ class Appointment {
       statusOn(now) == BookingStatus.scheduled &&
       calendarDay(now).isBefore(date);
 
+  bool canRescheduleOn(DateTime now) => canCancelOn(now);
+
   String get timeSlot => AppointmentConfig.range(startMinute, endMinute);
   Map<String, Object> toJson() => {
     'id': id,

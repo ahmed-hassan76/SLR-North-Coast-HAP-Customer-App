@@ -10,6 +10,7 @@ import '../screens/feedback_screen.dart';
 import '../screens/intro_screen.dart';
 import '../screens/main_shell.dart';
 import '../screens/my_appointments_screen.dart';
+import '../screens/my_requests_screen.dart';
 import '../screens/my_stays_screen.dart';
 import '../screens/plan_stay_screen.dart';
 import '../screens/schedule_appointment_screen.dart';
@@ -59,7 +60,11 @@ class PortalApp extends StatelessWidget {
               ? (showIntro
                     ? IntroGate(child: CreativeLoginScreen(auth: auth))
                     : CreativeLoginScreen(auth: auth))
-              : MainShell(resident: resident, onLogout: auth.logout),
+              : MainShell(
+                  resident: resident,
+                  onLogout: auth.logout,
+                  auth: auth,
+                ),
           routes: resident == null
               ? {}
               : {
@@ -82,7 +87,7 @@ class PortalApp extends StatelessWidget {
                           resident: resident,
                           service: service,
                         ),
-                        _ => const ServicesTab(),
+                        _ => ServicesTab(auth: auth),
                       },
                   feedbackFeature.route: (c) => FeedbackScreen(
                     initialType:
@@ -101,12 +106,17 @@ class PortalApp extends StatelessWidget {
                   ),
                   myAppointmentsFeature.route: (_) =>
                       MyAppointmentsScreen(repository: appointments),
+                  '/my-requests': (_) => MyRequestsScreen(auth: auth),
                   '/faq': (_) => const FaqScreen(),
                 },
           onUnknownRoute: (_) => MaterialPageRoute<void>(
             builder: (_) => resident == null
                 ? CreativeLoginScreen(auth: auth)
-                : MainShell(resident: resident, onLogout: auth.logout),
+                : MainShell(
+                    resident: resident,
+                    onLogout: auth.logout,
+                    auth: auth,
+                  ),
           ),
         );
       },

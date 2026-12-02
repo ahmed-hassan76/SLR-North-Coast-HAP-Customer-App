@@ -21,9 +21,11 @@ class ScheduleAppointmentScreen extends StatefulWidget {
     required this.repository,
     this.siteVisit = false,
     this.initialService,
+    this.editingAppointment,
   });
   final bool siteVisit;
   final String? initialService;
+  final Appointment? editingAppointment;
   final Resident resident;
   final AppointmentRepository repository;
 
@@ -34,15 +36,20 @@ class ScheduleAppointmentScreen extends StatefulWidget {
 
 class _ScheduleAppointmentScreenState extends State<ScheduleAppointmentScreen> {
   final _form = GlobalKey<FormState>();
-  DateTime? _date;
-  late String? _department = widget.siteVisit ? AppointmentConfig.tcrmId : null;
-  late String? _location = widget.siteVisit ? AppointmentConfig.site : null;
+  late DateTime? _date = widget.editingAppointment?.date;
+  late String? _department =
+      widget.editingAppointment?.department.id ??
+      (widget.siteVisit ? AppointmentConfig.tcrmId : null);
+  late String? _location =
+      widget.editingAppointment?.locationId ??
+      (widget.siteVisit ? AppointmentConfig.site : null);
   late String? _service =
-      _services.containsKey(widget.initialService) &&
-          (widget.initialService != 'snagging' || sampleUnitReadyForVisits)
-      ? widget.initialService
-      : null;
-  String? _certificate;
+      widget.editingAppointment?.serviceId ??
+      (_services.containsKey(widget.initialService) &&
+              (widget.initialService != 'snagging' || sampleUnitReadyForVisits)
+          ? widget.initialService
+          : null);
+  late String? _certificate = widget.editingAppointment?.certificateType;
   int _visitors = 1;
   final _notes = TextEditingController();
   Map<String, String> get _services =>
@@ -158,16 +165,41 @@ class _ScheduleAppointmentScreenState extends State<ScheduleAppointmentScreen> {
     });
     late final Appointment booking;
     try {
-      booking = await widget.repository.book(
-        _date!,
-        _department!,
-        minute,
-        location: _location!,
-        service: _service,
-        certificateType: _certificate,
-        visitors: _visitors,
-        notes: _notes.text,
-      );
+      final editing = widget.editingAppointment;
+      if (editing != null) {
+        await widget.repository.reschedule(
+          editing,
+          date: _date!,
+          startMinute: minute,
+        );
+        booking = Appointment(
+          id: editing.id,
+          resident: editing.resident,
+          department: editing.department,
+          locationId: editing.locationId,
+          locationName: editing.locationName,
+          serviceId: editing.serviceId,
+          serviceName: editing.serviceName,
+          certificateType: editing.certificateType,
+          visitors: editing.visitors,
+          notes: editing.notes,
+          date: _date!,
+          startMinute: minute,
+          endMinute: minute + AppointmentConfig.slotMinutes,
+          bookedAt: editing.bookedAt,
+        );
+      } else {
+        booking = await widget.repository.book(
+          _date!,
+          _department!,
+          minute,
+          location: _location!,
+          service: _service,
+          certificateType: _certificate,
+          visitors: _visitors,
+          notes: _notes.text,
+        );
+      }
     } catch (error) {
       if (mounted) {
         setState(() {
@@ -192,12 +224,20 @@ class _ScheduleAppointmentScreenState extends State<ScheduleAppointmentScreen> {
         child: AlertDialog(
           scrollable: true,
           icon: const Icon(Icons.event_available_outlined, color: sea),
-          title: const Text('Appointment Confirmed!'),
+          title: Text(
+            widget.editingAppointment == null
+                ? 'Appointment Confirmed!'
+                : 'Appointment Rescheduled!',
+          ),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Your appointment has been successfully scheduled.'),
+              Text(
+                widget.editingAppointment == null
+                    ? 'Your appointment has been successfully scheduled.'
+                    : 'Your appointment has been rescheduled successfully.',
+              ),
               const SizedBox(height: 16),
               Text(booking.department.name),
               Text(booking.locationName!),
@@ -217,7 +257,13 @@ class _ScheduleAppointmentScreenState extends State<ScheduleAppointmentScreen> {
         ),
       ),
     );
-    if (mounted) Navigator.popUntil(context, (route) => route.isFirst);
+    if (mounted) {
+      if (widget.editingAppointment != null) {
+        Navigator.pop(context, true);
+      } else {
+        Navigator.popUntil(context, (route) => route.isFirst);
+      }
+    }
   }
 
   @override
@@ -244,7 +290,9 @@ class _ScheduleAppointmentScreenState extends State<ScheduleAppointmentScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               PageHeading(
-                widget.siteVisit && _location == AppointmentConfig.site
+                widget.editingAppointment != null
+                    ? 'Reschedule Appointment'
+                    : widget.siteVisit && _location == AppointmentConfig.site
                     ? 'Site visits'
                     : appointmentFeature.name,
                 widget.siteVisit && _location == AppointmentConfig.site
@@ -271,6 +319,9 @@ class _ScheduleAppointmentScreenState extends State<ScheduleAppointmentScreen> {
                     ),
                     const SizedBox(height: 18),
                     DropdownButtonFormField<String>(
+                      key: ValueKey(
+                        'department-${widget.editingAppointment?.id}',
+                      ),
                       initialValue: _department,
                       isExpanded: true,
                       decoration: const InputDecoration(
@@ -283,7 +334,10 @@ class _ScheduleAppointmentScreenState extends State<ScheduleAppointmentScreen> {
                       ],
                       validator: (id) =>
                           id == null ? 'Select a department.' : null,
-                      onChanged: _date == null || _saving
+                      onChanged:
+                          _date == null ||
+                              _saving ||
+                              widget.editingAppointment != null
                           ? null
                           : (id) => setState(() {
                               _department = id;
@@ -297,6 +351,9 @@ class _ScheduleAppointmentScreenState extends State<ScheduleAppointmentScreen> {
                       const SizedBox(height: 16),
                       if (_department == AppointmentConfig.tcrmId)
                         DropdownButtonFormField<String>(
+                          key: ValueKey(
+                            'location-${widget.editingAppointment?.id}',
+                          ),
                           initialValue: _location,
                           isExpanded: true,
                           decoration: const InputDecoration(
@@ -311,7 +368,8 @@ class _ScheduleAppointmentScreenState extends State<ScheduleAppointmentScreen> {
                           ],
                           validator: (v) =>
                               v == null ? 'Choose a location.' : null,
-                          onChanged: _saving
+                          onChanged:
+                              _saving || widget.editingAppointment != null
                               ? null
                               : (v) => setState(() {
                                   _location = v;
@@ -343,7 +401,8 @@ class _ScheduleAppointmentScreenState extends State<ScheduleAppointmentScreen> {
                           ],
                           validator: (v) =>
                               v == null ? 'Choose a service.' : null,
-                          onChanged: _saving
+                          onChanged:
+                              _saving || widget.editingAppointment != null
                               ? null
                               : (v) => setState(() {
                                   _service = v;
@@ -367,7 +426,8 @@ class _ScheduleAppointmentScreenState extends State<ScheduleAppointmentScreen> {
                           ],
                           validator: (v) =>
                               v == null ? 'Choose a certificate type.' : null,
-                          onChanged: _saving
+                          onChanged:
+                              _saving || widget.editingAppointment != null
                               ? null
                               : (v) => setState(() {
                                   _certificate = v;
@@ -490,7 +550,13 @@ class _ScheduleAppointmentScreenState extends State<ScheduleAppointmentScreen> {
                     const SizedBox(height: 24),
                     FilledButton(
                       onPressed: _saving ? null : _confirm,
-                      child: Text(_saving ? 'Saving…' : 'Confirm Appointment'),
+                      child: Text(
+                        _saving
+                            ? 'Saving…'
+                            : widget.editingAppointment == null
+                            ? 'Confirm Appointment'
+                            : 'Confirm Reschedule',
+                      ),
                     ),
                   ],
                 ),

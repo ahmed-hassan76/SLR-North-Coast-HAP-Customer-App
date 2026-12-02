@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/resident.dart';
 import '../services/request_center.dart';
+import '../services/mock_auth_service.dart';
 import '../theme/portal_theme.dart';
 import '../widgets/portal_layout.dart';
 import 'entertainment_tab.dart';
@@ -13,9 +14,15 @@ import 'services_tab.dart';
 /// Main screen after login: bottom navigation with
 /// Home · Entertainment · Services · Map · More.
 class MainShell extends StatefulWidget {
-  const MainShell({super.key, required this.resident, required this.onLogout});
+  const MainShell({
+    super.key,
+    required this.resident,
+    required this.onLogout,
+    required this.auth,
+  });
   final Resident resident;
   final VoidCallback onLogout;
+  final MockAuthService auth;
 
   @override
   State<MainShell> createState() => _MainShellState();
@@ -62,12 +69,17 @@ class _MainShellState extends State<MainShell> {
 
   @override
   Widget build(BuildContext context) {
+    final animationsEnabled = TickerMode.valuesOf(context).enabled;
     final pages = <Widget>[
       HomeTab(resident: widget.resident),
       const EntertainmentTab(),
-      const ServicesTab(),
+      ServicesTab(auth: widget.auth),
       const MapTab(),
-      MoreTab(resident: widget.resident, onLogout: widget.onLogout),
+      MoreTab(
+        resident: widget.resident,
+        onLogout: widget.onLogout,
+        auth: widget.auth,
+      ),
     ];
 
     return PopScope(
@@ -82,7 +94,10 @@ class _MainShellState extends State<MainShell> {
           children: [
             // Pause animations on tabs that aren't visible.
             for (var i = 0; i < pages.length; i++)
-              TickerMode(enabled: i == _index, child: pages[i]),
+              TickerMode(
+                enabled: animationsEnabled && i == _index,
+                child: pages[i],
+              ),
           ],
         ),
         bottomNavigationBar: DecoratedBox(

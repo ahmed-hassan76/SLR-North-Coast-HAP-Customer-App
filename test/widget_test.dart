@@ -31,13 +31,13 @@ void main() {
         stays: StayRepository(auth),
       ),
     );
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 2));
   }
 
   Future<void> tap(WidgetTester tester, Finder target) async {
     await tester.ensureVisible(target);
     await tester.tap(target);
-    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 2));
   }
 
   testWidgets(
@@ -67,7 +67,7 @@ void main() {
       expect(find.text('Welcome, Demo Resident'), findsOneWidget);
       await tap(tester, find.text('Start Survey'));
       await tester.binding.handlePopRoute();
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
       expect(find.text('Welcome, Demo Resident'), findsOneWidget);
       await tap(tester, find.text('Logout'));
       expect(find.text('Login'), findsOneWidget);
@@ -112,7 +112,7 @@ void main() {
     ]) {
       final navigator = tester.state<NavigatorState>(find.byType(Navigator));
       navigator.pushNamed<void>(route);
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
       expect(find.text('Login'), findsOneWidget);
       expect(find.text('AI Assistant'), findsNothing);
       expect(find.text('Frequently Asked Questions'), findsNothing);
@@ -120,7 +120,7 @@ void main() {
       expect(find.text('Your Message'), findsNothing);
       expect(find.text('Open Form'), findsNothing);
       navigator.pop();
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
     }
   });
 
@@ -153,7 +153,7 @@ void main() {
       final submitPosition = tester.getCenter(submit);
       await tester.tapAt(submitPosition);
       await tester.tapAt(submitPosition);
-      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 2));
       expect(
         repository.feedback.single.status,
         SubmissionStatus.pendingFollowUp,

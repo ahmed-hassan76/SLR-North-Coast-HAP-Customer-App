@@ -49,8 +49,7 @@ class _ResaleScreenState extends State<ResaleScreen> {
     showHapSuccess(
       context,
       title: 'We’ll be in touch',
-      message:
-          'A resale advisor will contact you within 3 working days to discuss a valuation and next steps.',
+      message: 'A resale advisor will contact you within 3 working days to discuss a valuation and next steps.',
       reference: r.reference,
     );
   }
@@ -72,8 +71,11 @@ class _ResaleScreenState extends State<ResaleScreen> {
                   color: Colors.white.withValues(alpha: .1),
                   borderRadius: BorderRadius.circular(16),
                 ),
-                child: const Icon(Icons.sell_outlined,
-                    color: hapWarmGrey, size: 26),
+                child: const Icon(
+                  Icons.sell_outlined,
+                  color: hapWarmGrey,
+                  size: 26,
+                ),
               ),
               const SizedBox(width: 14),
               const Expanded(

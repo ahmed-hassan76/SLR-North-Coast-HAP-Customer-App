@@ -14,7 +14,9 @@ class PlanStayScreen extends StatefulWidget {
     super.key,
     required this.resident,
     required this.repository,
+    this.editingStay,
   });
+  final StayRequest? editingStay;
   final Resident resident;
   final StayRepository repository;
 
@@ -24,9 +26,9 @@ class PlanStayScreen extends StatefulWidget {
 
 class _PlanStayScreenState extends State<PlanStayScreen> {
   final _form = GlobalKey<FormState>();
-  int? _parcel;
-  DateTime? _arrival;
-  DateTime? _departure;
+  late int? _parcel = widget.editingStay?.parcel ?? widget.resident.parcel;
+  late DateTime? _arrival = widget.editingStay?.arrival;
+  late DateTime? _departure = widget.editingStay?.departure;
   bool _saving = false;
   String? _error;
 
@@ -76,11 +78,20 @@ class _PlanStayScreenState extends State<PlanStayScreen> {
       _error = null;
     });
     try {
-      await widget.repository.schedule(
-        parcel: _parcel!,
-        arrival: _arrival!,
-        departure: _departure!,
-      );
+      final editing = widget.editingStay;
+      if (editing == null) {
+        await widget.repository.schedule(
+          parcel: _parcel!,
+          arrival: _arrival!,
+          departure: _departure!,
+        );
+      } else {
+        await widget.repository.reschedule(
+          editing,
+          arrival: _arrival!,
+          departure: _departure!,
+        );
+      }
     } catch (_) {
       if (mounted) {
         setState(() {
@@ -104,8 +115,16 @@ class _PlanStayScreenState extends State<PlanStayScreen> {
             color: sea,
             size: 34,
           ),
-          title: const Text('Request Submitted!'),
-          content: const Text('Services Scheduled for Activation.'),
+          title: Text(
+            widget.editingStay == null
+                ? 'Request Submitted!'
+                : 'Stay Rescheduled!',
+          ),
+          content: Text(
+            widget.editingStay == null
+                ? 'Services Scheduled for Activation.'
+                : 'Your stay has been rescheduled successfully.',
+          ),
           actions: [
             FilledButton(
               onPressed: () => Navigator.pop(dialogContext),
@@ -115,7 +134,7 @@ class _PlanStayScreenState extends State<PlanStayScreen> {
         ),
       ),
     );
-    if (mounted) Navigator.popUntil(context, (route) => route.isFirst);
+    if (mounted) Navigator.pop(context, true);
   }
 
   @override
@@ -131,33 +150,34 @@ class _PlanStayScreenState extends State<PlanStayScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const PageHeading(
-                'Plan Your Stay',
+              PageHeading(
+                widget.editingStay == null
+                    ? 'Plan Your Stay'
+                    : 'Reschedule Your Stay',
                 "Tell us when you're coming, and we'll get your neighborhood ready.",
               ),
               const SizedBox(height: 24),
               ResidentInformation(widget.resident),
+              if (widget.editingStay != null)
+                Text('Request ID: ${widget.editingStay!.id}'),
               const SizedBox(height: 16),
               Panel(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    DropdownButtonFormField<int>(
-                      isExpanded: true,
-                      decoration: const InputDecoration(
-                        labelText: 'Your Parcel',
-                        prefixIcon: Icon(Icons.place_outlined),
+                    if (_parcel == null)
+                      const Text(
+                        'No parcel is assigned to your resident profile. Contact customer support to update it.',
+                      )
+                    else
+                      TextFormField(
+                        initialValue: 'Parcel $_parcel',
+                        readOnly: true,
+                        decoration: const InputDecoration(
+                          labelText: 'Your Parcel',
+                          prefixIcon: Icon(Icons.place_outlined),
+                        ),
                       ),
-                      items: [
-                        for (var i = 1; i <= StayRepository.parcelCount; i++)
-                          DropdownMenuItem(value: i, child: Text('Parcel $i')),
-                      ],
-                      onChanged: _saving
-                          ? null
-                          : (value) => setState(() => _parcel = value),
-                      validator: (value) =>
-                          value == null ? 'Select your parcel.' : null,
-                    ),
                     const SizedBox(height: 26),
                     Text('When Will You Be Visiting?', style: heading(24)),
                     const SizedBox(height: 18),
@@ -215,7 +235,7 @@ class _PlanStayScreenState extends State<PlanStayScreen> {
                       ),
                     const SizedBox(height: 24),
                     FilledButton(
-                      onPressed: _saving ? null : _submit,
+                      onPressed: _saving || _parcel == null ? null : _submit,
                       child: Text(_saving ? 'Saving…' : 'Confirm My Stay'),
                     ),
                   ],

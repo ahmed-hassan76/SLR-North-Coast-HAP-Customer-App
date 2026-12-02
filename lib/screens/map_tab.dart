@@ -110,7 +110,9 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
 
   Future<void> _toggleFavorite(MapPlace p) async {
     setState(() {
-      _favorites.contains(p.id) ? _favorites.remove(p.id) : _favorites.add(p.id);
+      _favorites.contains(p.id)
+          ? _favorites.remove(p.id)
+          : _favorites.add(p.id);
     });
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -131,9 +133,9 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
   // ── geometry ──
 
   Offset _toContent(Offset ref) => Offset(
-        ref.dx / mapReferenceSize.width * _content.width,
-        ref.dy / mapReferenceSize.height * _content.height,
-      );
+    ref.dx / mapReferenceSize.width * _content.width,
+    ref.dy / mapReferenceSize.height * _content.height,
+  );
 
   /// The matrix the map is currently drawn with.
   Matrix4 get _view => _navigating && _navM != null ? _navM! : _tc.value;
@@ -149,8 +151,10 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
     if (_content.width <= 0 || _content.height <= 0) return 1.0;
     return math.min(
       1.0,
-      math.min(_viewport.width / _content.width,
-          _viewport.height / _content.height),
+      math.min(
+        _viewport.width / _content.width,
+        _viewport.height / _content.height,
+      ),
     );
   }
 
@@ -174,8 +178,10 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
   }
 
   void _flyTo(Matrix4 to) {
-    _flyAnim = Matrix4Tween(begin: _tc.value, end: to)
-        .animate(CurvedAnimation(parent: _fly, curve: Curves.easeInOutCubic));
+    _flyAnim = Matrix4Tween(
+      begin: _tc.value,
+      end: to,
+    ).animate(CurvedAnimation(parent: _fly, curve: Curves.easeInOutCubic));
     _fly.forward(from: 0);
   }
 
@@ -198,9 +204,9 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
   }
 
   void _clearSelection() => setState(() {
-        _selected = null;
-        _route = null;
-      });
+    _selected = null;
+    _route = null;
+  });
 
   void _directions() {
     final from = placeById(myUnitPlaceId)!;
@@ -215,8 +221,13 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
     }
     r = r.inflate(40);
     final usable = Size(_viewport.width, _viewport.height * .58);
-    final s = math.min(4.0,
-        math.max(_minScale, math.min(usable.width / r.width, usable.height / r.height)));
+    final s = math.min(
+      4.0,
+      math.max(
+        _minScale,
+        math.min(usable.width / r.width, usable.height / r.height),
+      ),
+    );
     final target = Offset(_viewport.width / 2, _viewport.height * .33);
     _flyTo(_matrix(s, target - r.center * s));
   }
@@ -228,12 +239,18 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
     if (to == null || to.id == myUnitPlaceId) return;
     final route = _route ?? routeBetween(placeById(myUnitPlaceId)!, to);
     if (route.points.length < 2) {
-      debugPrint('MapTab: no route to ${to.id} (${route.points.length} points)');
+      debugPrint(
+        'MapTab: no route to ${to.id} (${route.points.length} points)',
+      );
       return;
     }
     final cum = <double>[0];
     for (var i = 1; i < route.points.length; i++) {
-      cum.add(cum.last + (route.points[i] - route.points[i - 1]).distance * metersPerMapPixel);
+      cum.add(
+        cum.last +
+            (route.points[i] - route.points[i - 1]).distance *
+                metersPerMapPixel,
+      );
     }
     _fly.stop();
     setState(() {
@@ -247,8 +264,10 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
       _heading = _rotationFor(0);
       _navM = _safeNavMatrix(route.points.first, _heading);
     });
-    debugPrint('MapTab: start nav to ${to.id}: ${route.points.length} points, '
-        '${cum.last.round()} m, viewport $_viewport, content $_content');
+    debugPrint(
+      'MapTab: start nav to ${to.id}: ${route.points.length} points, '
+      '${cum.last.round()} m, viewport $_viewport, content $_content',
+    );
     _lastTick = null;
     _navTicker.start();
   }
@@ -264,7 +283,9 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
   }
 
   void _onNavTick(Duration elapsed) {
-    final dt = _lastTick == null ? 0.0 : (elapsed - _lastTick!).inMicroseconds / 1e6;
+    final dt = _lastTick == null
+        ? 0.0
+        : (elapsed - _lastTick!).inMicroseconds / 1e6;
     _lastTick = elapsed;
     final total = _navCum.last;
     _navDist = math.min(total, _navDist + dt * _demoMetersPerSecond);
@@ -314,8 +335,10 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
     if (_finite(m)) return m;
     if (!_navLogged) {
       _navLogged = true;
-      debugPrint('MapTab: invalid nav matrix at $ref, rotation $rotation, '
-          'viewport $_viewport, content $_content');
+      debugPrint(
+        'MapTab: invalid nav matrix at $ref, rotation $rotation, '
+        'viewport $_viewport, content $_content',
+      );
     }
     final fallback = _focusOn(ref, scale: 3.2);
     return _finite(fallback) ? fallback : _overview();
@@ -364,7 +387,11 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
           : (right ? 'Turn right' : 'Turn left');
       out.add((i, icon, where.isEmpty ? verb : '$verb $where'));
     }
-    out.add((_navPts.length - 1, Icons.flag, 'Arrive at ${_selected?.name ?? 'destination'}'));
+    out.add((
+      _navPts.length - 1,
+      Icons.flag,
+      'Arrive at ${_selected?.name ?? 'destination'}',
+    ));
     return out;
   }
 
@@ -385,14 +412,18 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
   Future<void> _openInGoogleMaps(MapPlace p) async {
     final g = mapToGeo(p.at);
     final nav = Uri.parse(
-        'google.navigation:q=${g.lat.toStringAsFixed(6)},${g.lng.toStringAsFixed(6)}&mode=w');
+      'google.navigation:q=${g.lat.toStringAsFixed(6)},${g.lng.toStringAsFixed(6)}&mode=w',
+    );
     var ok = false;
     try {
       ok = await launchUrl(nav, mode: LaunchMode.externalApplication);
     } catch (_) {}
     if (!ok) {
       try {
-        ok = await launchUrl(_mapsLink(p), mode: LaunchMode.externalApplication);
+        ok = await launchUrl(
+          _mapsLink(p),
+          mode: LaunchMode.externalApplication,
+        );
       } catch (_) {}
     }
     if (!ok && mounted) {
@@ -406,11 +437,15 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
     final r = _fromUnit(p);
     final text = StringBuffer('${p.name} · Swan Lake North Coast');
     if (r != null) {
-      text.write('\n${r.distanceLabel} from Villa B-214 · ${r.walkMinutes} min walk');
+      text.write(
+        '\n${r.distanceLabel} from Villa B-214 · ${r.walkMinutes} min walk',
+      );
     }
     text.write('\n${p.description}');
     text.write('\n${_mapsLink(p)}');
-    SharePlus.instance.share(ShareParams(text: text.toString(), subject: p.name));
+    SharePlus.instance.share(
+      ShareParams(text: text.toString(), subject: p.name),
+    );
   }
 
   MapRoute? _fromUnit(MapPlace p) =>
@@ -443,12 +478,16 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
           final sizeChanged = _viewport != box.biggest;
           _viewport = box.biggest;
           final w = box.maxWidth;
-          _content = Size(w, w * mapReferenceSize.height / mapReferenceSize.width);
+          _content = Size(
+            w,
+            w * mapReferenceSize.height / mapReferenceSize.width,
+          );
           final broken = !_tc.value.storage.every((v) => v.isFinite);
           if (!_placed) {
             _placed = true;
             _tc.value = _overview();
-          } else if (broken || (sizeChanged && !_navigating && _selected == null)) {
+          } else if (broken ||
+              (sizeChanged && !_navigating && _selected == null)) {
             WidgetsBinding.instance.addPostFrameCallback((_) {
               if (mounted) _tc.value = _overview();
             });
@@ -475,29 +514,29 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
                   ),
                 )
               else
-              // The illustrated map: pinch to zoom, drag to move.
-              Positioned.fill(
-                child: InteractiveViewer(
-                  transformationController: _tc,
-                  constrained: false,
-                  minScale: _minScale,
-                  maxScale: 5,
-                  panEnabled: !_navigating,
-                  scaleEnabled: !_navigating,
-                  boundaryMargin: EdgeInsets.all(w * 1.2),
-                  onInteractionStart: (_) => _fly.stop(),
-                  child: SizedBox(
-                    width: _content.width,
-                    height: _content.height,
-                    child: Image.asset(
-                      _mapAsset,
-                      fit: BoxFit.fill,
-                      filterQuality: FilterQuality.medium,
-                      gaplessPlayback: true,
+                // The illustrated map: pinch to zoom, drag to move.
+                Positioned.fill(
+                  child: InteractiveViewer(
+                    transformationController: _tc,
+                    constrained: false,
+                    minScale: _minScale,
+                    maxScale: 5,
+                    panEnabled: !_navigating,
+                    scaleEnabled: !_navigating,
+                    boundaryMargin: EdgeInsets.all(w * 1.2),
+                    onInteractionStart: (_) => _fly.stop(),
+                    child: SizedBox(
+                      width: _content.width,
+                      height: _content.height,
+                      child: Image.asset(
+                        _mapAsset,
+                        fit: BoxFit.fill,
+                        filterQuality: FilterQuality.medium,
+                        gaplessPlayback: true,
+                      ),
                     ),
                   ),
                 ),
-              ),
               // Route and pins, kept the same size at any zoom.
               Positioned.fill(
                 child: AnimatedBuilder(
@@ -512,7 +551,9 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
                               painter: _RoutePainter(
                                 [for (final p in _route!.points) _toScreen(p)],
                                 navigating: _navigating,
-                                done: _navigating ? _positionAt(_navDist) : null,
+                                done: _navigating
+                                    ? _positionAt(_navDist)
+                                    : null,
                                 doneScreen: _navigating
                                     ? _toScreen(_positionAt(_navDist).$1)
                                     : null,
@@ -529,35 +570,35 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
               // Title and map buttons at the top.
               if (_navigating) ..._navOverlay(top),
               if (!_navigating)
-              Positioned(
-                left: 12,
-                right: 12,
-                top: top + 10,
-                child: _Header(
-                  filter: _filter,
-                  onFilter: (k) => setState(() => _filter = k),
+                Positioned(
+                  left: 12,
+                  right: 12,
+                  top: top + 10,
+                  child: _Header(
+                    filter: _filter,
+                    onFilter: (k) => setState(() => _filter = k),
+                  ),
                 ),
-              ),
               if (!_navigating)
-              Positioned(
-                right: 12,
-                top: top + 112,
-                child: Column(
-                  children: [
-                    _RoundButton(
-                      icon: Icons.zoom_out_map,
-                      tooltip: 'Show whole map',
-                      onTap: () => _flyTo(_overview()),
-                    ),
-                    const SizedBox(height: 10),
-                    _RoundButton(
-                      icon: Icons.home_outlined,
-                      tooltip: 'My unit',
-                      onTap: () => _select(myUnit, fly: true),
-                    ),
-                  ],
+                Positioned(
+                  right: 12,
+                  top: top + 112,
+                  child: Column(
+                    children: [
+                      _RoundButton(
+                        icon: Icons.zoom_out_map,
+                        tooltip: 'Show whole map',
+                        onTap: () => _flyTo(_overview()),
+                      ),
+                      const SizedBox(height: 10),
+                      _RoundButton(
+                        icon: Icons.home_outlined,
+                        tooltip: 'My unit',
+                        onTap: () => _select(myUnit, fly: true),
+                      ),
+                    ],
+                  ),
                 ),
-              ),
               // Bottom: search & favorites, or the selected place.
               if (_navigating)
                 const SizedBox.shrink()
@@ -601,8 +642,7 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
           if (q.isEmpty || p.name.toLowerCase().contains(q)) p,
     ];
     final tabPlaces = [
-      for (final id in (_tab == 0 ? _favorites : _recent))
-        ?placeById(id),
+      for (final id in (_tab == 0 ? _favorites : _recent)) ?placeById(id),
     ];
 
     return DraggableScrollableSheet(
@@ -617,7 +657,11 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
           color: Colors.white,
           borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
           boxShadow: [
-            BoxShadow(color: Color(0x33000000), blurRadius: 24, offset: Offset(0, -4)),
+            BoxShadow(
+              color: Color(0x33000000),
+              blurRadius: 24,
+              offset: Offset(0, -4),
+            ),
           ],
         ),
         child: ListView(
@@ -641,12 +685,18 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
               textInputAction: TextInputAction.search,
               onTap: () {
                 if (_sheet.isAttached && _sheet.size < .6) {
-                  _sheet.animateTo(.88,
-                      duration: const Duration(milliseconds: 250),
-                      curve: Curves.easeOut);
+                  _sheet.animateTo(
+                    .88,
+                    duration: const Duration(milliseconds: 250),
+                    curve: Curves.easeOut,
+                  );
                 }
               },
-              style: const TextStyle(fontFamily: hapFont, fontSize: 15, color: hapNavy),
+              style: const TextStyle(
+                fontFamily: hapFont,
+                fontSize: 15,
+                color: hapNavy,
+              ),
               decoration: InputDecoration(
                 hintText: 'Search Swan Lake',
                 hintStyle: const TextStyle(fontFamily: hapFont, color: hapInk),
@@ -685,7 +735,11 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
                   child: Text(
                     'No places match your search.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontFamily: hapFont, fontSize: 14, color: hapInk),
+                    style: TextStyle(
+                      fontFamily: hapFont,
+                      fontSize: 14,
+                      color: hapInk,
+                    ),
                   ),
                 )
               else
@@ -714,16 +768,28 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
                               duration: const Duration(milliseconds: 180),
                               padding: const EdgeInsets.symmetric(vertical: 9),
                               decoration: BoxDecoration(
-                                color: _tab == i ? Colors.white : Colors.transparent,
+                                color: _tab == i
+                                    ? Colors.white
+                                    : Colors.transparent,
                                 borderRadius: BorderRadius.circular(11),
                                 boxShadow: _tab == i
-                                    ? const [BoxShadow(color: Color(0x14000000), blurRadius: 6, offset: Offset(0, 2))]
+                                    ? const [
+                                        BoxShadow(
+                                          color: Color(0x14000000),
+                                          blurRadius: 6,
+                                          offset: Offset(0, 2),
+                                        ),
+                                      ]
                                     : null,
                               ),
                               child: Row(
                                 mainAxisAlignment: MainAxisAlignment.center,
                                 children: [
-                                  Icon(icon, size: 17, color: _tab == i ? _starColor : hapInk),
+                                  Icon(
+                                    icon,
+                                    size: 17,
+                                    color: _tab == i ? _starColor : hapInk,
+                                  ),
                                   const SizedBox(width: 6),
                                   Text(
                                     label,
@@ -752,7 +818,11 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
                         ? 'Tap ☆ on any place to save it here.'
                         : 'Places you open will show up here.',
                     textAlign: TextAlign.center,
-                    style: const TextStyle(fontFamily: hapFont, fontSize: 13.5, color: hapInk),
+                    style: const TextStyle(
+                      fontFamily: hapFont,
+                      fontSize: 13.5,
+                      color: hapInk,
+                    ),
                   ),
                 )
               else
@@ -766,15 +836,21 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
 
   List<Widget> _navOverlay(double top) {
     final steps = _maneuvers();
-    final upcoming = [for (final m in steps) if (_navCum[m.$1] > _navDist + 1) m];
+    final upcoming = [
+      for (final m in steps)
+        if (_navCum[m.$1] > _navDist + 1) m,
+    ];
     final next = upcoming.isEmpty ? steps.last : upcoming.first;
     final then = upcoming.length > 1 ? upcoming[1] : null;
     final toNext = math.max(0.0, _navCum[next.$1] - _navDist);
     final remaining = math.max(0.0, _navCum.last - _navDist);
     final mins = math.max(1, (remaining / walkMetersPerMinute).ceil());
-    final eta = WeatherService.instance.current.resortNow.add(Duration(minutes: mins));
+    final eta = WeatherService.instance.current.resortNow.add(
+      Duration(minutes: mins),
+    );
     final h = eta.hour % 12 == 0 ? 12 : eta.hour % 12;
-    final etaLabel = '$h:${eta.minute.toString().padLeft(2, '0')} ${eta.hour < 12 ? 'AM' : 'PM'}';
+    final etaLabel =
+        '$h:${eta.minute.toString().padLeft(2, '0')} ${eta.hour < 12 ? 'AM' : 'PM'}';
     String dist(double m) => m < 1000
         ? '${math.max(10, (m / 10).round() * 10)} m'
         : '${(m / 1000).toStringAsFixed(1)} km';
@@ -800,12 +876,20 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
                 color: const Color(0xFF0F5C57),
                 borderRadius: BorderRadius.circular(20),
                 boxShadow: const [
-                  BoxShadow(color: Color(0x44000000), blurRadius: 16, offset: Offset(0, 6)),
+                  BoxShadow(
+                    color: Color(0x44000000),
+                    blurRadius: 16,
+                    offset: Offset(0, 6),
+                  ),
                 ],
               ),
               child: Row(
                 children: [
-                  Icon(_arrived ? Icons.flag : next.$2, color: Colors.white, size: 40),
+                  Icon(
+                    _arrived ? Icons.flag : next.$2,
+                    color: Colors.white,
+                    size: 40,
+                  ),
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(
@@ -839,7 +923,10 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
             if (then != null && !_arrived)
               Container(
                 margin: const EdgeInsets.only(top: 6),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 9,
+                ),
                 decoration: BoxDecoration(
                   color: const Color(0xFF0B4744),
                   borderRadius: BorderRadius.circular(14),
@@ -875,7 +962,11 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
             color: Colors.white,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             boxShadow: [
-              BoxShadow(color: Color(0x33000000), blurRadius: 20, offset: Offset(0, -4)),
+              BoxShadow(
+                color: Color(0x33000000),
+                blurRadius: 20,
+                offset: Offset(0, -4),
+              ),
             ],
           ),
           child: Row(
@@ -897,7 +988,11 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
                       _arrived
                           ? (_selected?.name ?? '')
                           : '${dist(remaining)} · $etaLabel · walking',
-                      style: const TextStyle(fontFamily: hapFont, fontSize: 13.5, color: hapInk),
+                      style: const TextStyle(
+                        fontFamily: hapFont,
+                        fontSize: 13.5,
+                        color: hapInk,
+                      ),
                     ),
                     const Text(
                       'Simulated walk · live GPS coming soon',
@@ -935,12 +1030,12 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
   }
 
   Widget _row(MapPlace p) => _PlaceRow(
-        place: p,
-        route: _fromUnit(p),
-        favorite: _favorites.contains(p.id),
-        onTap: () => _select(p, fly: true),
-        onFavorite: () => _toggleFavorite(p),
-      );
+    place: p,
+    route: _fromUnit(p),
+    favorite: _favorites.contains(p.id),
+    onTap: () => _select(p, fly: true),
+    onFavorite: () => _toggleFavorite(p),
+  );
 
   // ── pins ──
 
@@ -971,18 +1066,31 @@ class _MapTabState extends State<MapTab> with TickerProviderStateMixin {
                 decoration: BoxDecoration(
                   color: p.kind.color,
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colors.white, width: selected ? 3 : 2),
+                  border: Border.all(
+                    color: Colors.white,
+                    width: selected ? 3 : 2,
+                  ),
                   boxShadow: const [
-                    BoxShadow(color: Color(0x55000000), blurRadius: 8, offset: Offset(0, 3)),
+                    BoxShadow(
+                      color: Color(0x55000000),
+                      blurRadius: 8,
+                      offset: Offset(0, 3),
+                    ),
                   ],
                 ),
-                child: Icon(p.icon ?? p.kind.icon,
-                    size: selected ? 19 : 15, color: Colors.white),
+                child: Icon(
+                  p.icon ?? p.kind.icon,
+                  size: selected ? 19 : 15,
+                  color: Colors.white,
+                ),
               ),
               if (showLabel) ...[
                 const SizedBox(height: 4),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 3,
+                  ),
                   decoration: BoxDecoration(
                     color: Colors.white.withValues(alpha: .94),
                     borderRadius: BorderRadius.circular(8),
@@ -1017,14 +1125,23 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final kinds = <PlaceKind?>[null, PlaceKind.home, PlaceKind.leisure, PlaceKind.services];
+    final kinds = <PlaceKind?>[
+      null,
+      PlaceKind.home,
+      PlaceKind.leisure,
+      PlaceKind.services,
+    ];
     return Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 8, 10),
       decoration: BoxDecoration(
         color: Colors.white.withValues(alpha: .96),
         borderRadius: BorderRadius.circular(20),
         boxShadow: const [
-          BoxShadow(color: Color(0x22000000), blurRadius: 18, offset: Offset(0, 6)),
+          BoxShadow(
+            color: Color(0x22000000),
+            blurRadius: 18,
+            offset: Offset(0, 6),
+          ),
         ],
       ),
       child: Column(
@@ -1053,8 +1170,11 @@ class _Header extends StatelessWidget {
                     child: ChoiceChip(
                       avatar: k == null
                           ? null
-                          : Icon(k.icon, size: 16,
-                              color: filter == k ? Colors.white : k.color),
+                          : Icon(
+                              k.icon,
+                              size: 16,
+                              color: filter == k ? Colors.white : k.color,
+                            ),
                       label: Text(k?.label ?? 'All'),
                       selected: filter == k,
                       onSelected: (_) => onFilter(k),
@@ -1130,7 +1250,11 @@ class _PlaceRow extends StatelessWidget {
                 color: place.kind.color,
                 borderRadius: BorderRadius.circular(12),
               ),
-              child: Icon(place.icon ?? place.kind.icon, size: 19, color: Colors.white),
+              child: Icon(
+                place.icon ?? place.kind.icon,
+                size: 19,
+                color: Colors.white,
+              ),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -1150,7 +1274,11 @@ class _PlaceRow extends StatelessWidget {
                     route == null
                         ? place.kind.label
                         : '${place.kind.label} · ${route!.distanceLabel} · ${route!.walkMinutes} min walk',
-                    style: const TextStyle(fontFamily: hapFont, fontSize: 12, color: hapInk),
+                    style: const TextStyle(
+                      fontFamily: hapFont,
+                      fontSize: 12,
+                      color: hapInk,
+                    ),
                   ),
                 ],
               ),
@@ -1172,7 +1300,11 @@ class _PlaceRow extends StatelessWidget {
 }
 
 class _RoundButton extends StatelessWidget {
-  const _RoundButton({required this.icon, required this.tooltip, required this.onTap});
+  const _RoundButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
   final IconData icon;
   final String tooltip;
   final VoidCallback onTap;
@@ -1189,7 +1321,11 @@ class _RoundButton extends StatelessWidget {
         child: InkWell(
           customBorder: const CircleBorder(),
           onTap: onTap,
-          child: SizedBox(width: 46, height: 46, child: Icon(icon, color: hapNavy)),
+          child: SizedBox(
+            width: 46,
+            height: 46,
+            child: Icon(icon, color: hapNavy),
+          ),
         ),
       ),
     );
@@ -1244,7 +1380,11 @@ class _PlaceCard extends StatelessWidget {
                     color: place.kind.color,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: Icon(place.icon ?? place.kind.icon, color: Colors.white, size: 21),
+                  child: Icon(
+                    place.icon ?? place.kind.icon,
+                    color: Colors.white,
+                    size: 21,
+                  ),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
@@ -1274,7 +1414,9 @@ class _PlaceCard extends StatelessWidget {
                   ),
                 ),
                 IconButton(
-                  tooltip: favorite ? 'Remove from favorites' : 'Add to favorites',
+                  tooltip: favorite
+                      ? 'Remove from favorites'
+                      : 'Add to favorites',
                   onPressed: onFavorite,
                   icon: Icon(
                     favorite ? Icons.star_rounded : Icons.star_outline_rounded,
@@ -1294,7 +1436,12 @@ class _PlaceCard extends StatelessWidget {
               padding: const EdgeInsetsDirectional.only(end: 12),
               child: Text(
                 place.description,
-                style: const TextStyle(fontFamily: hapFont, fontSize: 13, height: 1.4, color: hapInk),
+                style: const TextStyle(
+                  fontFamily: hapFont,
+                  fontSize: 13,
+                  height: 1.4,
+                  color: hapInk,
+                ),
               ),
             ),
             if (r != null) ...[
@@ -1305,9 +1452,18 @@ class _PlaceCard extends StatelessWidget {
                   spacing: 14,
                   runSpacing: 6,
                   children: [
-                    _Fact(icon: Icons.straighten, text: '${r.distanceLabel} from your unit'),
-                    _Fact(icon: Icons.directions_walk, text: '${r.walkMinutes} min walk'),
-                    _Fact(icon: Icons.airport_shuttle_outlined, text: '${r.buggyMinutes} min by buggy'),
+                    _Fact(
+                      icon: Icons.straighten,
+                      text: '${r.distanceLabel} from your unit',
+                    ),
+                    _Fact(
+                      icon: Icons.directions_walk,
+                      text: '${r.walkMinutes} min walk',
+                    ),
+                    _Fact(
+                      icon: Icons.airport_shuttle_outlined,
+                      text: '${r.buggyMinutes} min by buggy',
+                    ),
                   ],
                 ),
               ),
@@ -1338,7 +1494,11 @@ class _PlaceCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 8),
                   ],
-                  _Pill(icon: Icons.share_outlined, label: 'Share', onTap: onShare),
+                  _Pill(
+                    icon: Icons.share_outlined,
+                    label: 'Share',
+                    onTap: onShare,
+                  ),
                 ],
               ),
             ),
@@ -1367,7 +1527,9 @@ class _Pill extends StatelessWidget {
     final fg = primary ? Colors.white : hapNavy;
     return Material(
       color: primary ? hapNavy : Colors.white,
-      shape: StadiumBorder(side: BorderSide(color: primary ? hapNavy : hapLine)),
+      shape: StadiumBorder(
+        side: BorderSide(color: primary ? hapNavy : hapLine),
+      ),
       child: InkWell(
         customBorder: const StadiumBorder(),
         onTap: onTap,
@@ -1423,7 +1585,11 @@ class _YouArrow extends StatelessWidget {
               color: const Color(0xFF1A73E8),
               border: Border.all(color: Colors.white, width: 3),
               boxShadow: const [
-                BoxShadow(color: Color(0x55000000), blurRadius: 6, offset: Offset(0, 2)),
+                BoxShadow(
+                  color: Color(0x55000000),
+                  blurRadius: 6,
+                  offset: Offset(0, 2),
+                ),
               ],
             ),
             child: const Icon(Icons.navigation, size: 16, color: Colors.white),
@@ -1463,7 +1629,12 @@ class _Fact extends StatelessWidget {
 /// The route along the roads. While navigating it is Google-style blue,
 /// with the part already walked faded.
 class _RoutePainter extends CustomPainter {
-  _RoutePainter(this.points, {this.navigating = false, this.done, this.doneScreen});
+  _RoutePainter(
+    this.points, {
+    this.navigating = false,
+    this.done,
+    this.doneScreen,
+  });
   final List<Offset> points;
   final bool navigating;
 
@@ -1475,7 +1646,8 @@ class _RoutePainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     if (points.length < 2 ||
         points.any((p) => !p.dx.isFinite || !p.dy.isFinite) ||
-        (doneScreen != null && !(doneScreen!.dx.isFinite && doneScreen!.dy.isFinite))) {
+        (doneScreen != null &&
+            !(doneScreen!.dx.isFinite && doneScreen!.dy.isFinite))) {
       return;
     }
     Paint stroke(Color c, double w) => Paint()

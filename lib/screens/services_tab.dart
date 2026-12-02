@@ -5,6 +5,7 @@ import '../config/app_feature_registry.dart';
 import '../config/app_services.dart';
 import '../models/submissions.dart';
 import '../services/request_center.dart';
+import '../services/mock_auth_service.dart';
 import '../theme/portal_theme.dart';
 import '../widgets/hap_ui.dart';
 import 'lost_found_screen.dart';
@@ -15,7 +16,8 @@ import 'technical_services_screen.dart';
 /// Services tab: everything the resident can request, plus live tracking
 /// of their open requests.
 class ServicesTab extends StatefulWidget {
-  const ServicesTab({super.key});
+  const ServicesTab({super.key, this.auth});
+  final MockAuthService? auth;
   @override
   State<ServicesTab> createState() => _ServicesTabState();
 }
@@ -103,6 +105,8 @@ final _other = [
 ];
 
 class _ServicesTabState extends State<ServicesTab> {
+  late final MockAuthService _fallbackAuth = MockAuthService()
+    ..login(MockAuthService.demoResident.phone, MockAuthService.demoPassword);
   String _query = '';
   final _search = TextEditingController();
 
@@ -223,7 +227,10 @@ class _ServicesTabState extends State<ServicesTab> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (!searching) ...[const _ActiveRequests()],
+                      if (!searching)
+                        ...[
+                          _ActiveRequests(auth: widget.auth ?? _fallbackAuth),
+                        ],
                       if (appointments.isNotEmpty) ...[
                         const HapSectionTitle('Book an Appointment'),
                         const SizedBox(height: 12),
@@ -387,7 +394,8 @@ class _Row extends StatelessWidget {
 
 /// Horizontal strip of the resident's open requests with status.
 class _ActiveRequests extends StatelessWidget {
-  const _ActiveRequests();
+  const _ActiveRequests({this.auth});
+  final MockAuthService? auth;
 
   @override
   Widget build(BuildContext context) {
@@ -404,7 +412,8 @@ class _ActiveRequests extends StatelessWidget {
             HapSectionTitle(
               'My open requests',
               trailing: TextButton(
-                onPressed: () => _push(context, const MyRequestsScreen()),
+                onPressed: () =>
+                    _push(context, MyRequestsScreen(auth: auth)),
                 style: TextButton.styleFrom(
                   foregroundColor: hapNavy,
                   visualDensity: VisualDensity.compact,
@@ -433,7 +442,8 @@ class _ActiveRequests extends StatelessWidget {
                     child: HapCard(
                       padding: const EdgeInsets.all(16),
                       color: hapNavy,
-                      onTap: () => _push(context, const MyRequestsScreen()),
+                      onTap: () =>
+                          _push(context, MyRequestsScreen(auth: auth)),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
