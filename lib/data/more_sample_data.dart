@@ -6,8 +6,13 @@ import 'package:material_ui/material_ui.dart';
 // ───────────── Technical services (CRM) ─────────────
 
 class TechnicalService {
-  const TechnicalService(this.id, this.name, this.description, this.icon,
-      {this.team = 'Technical team'});
+  const TechnicalService(
+    this.id,
+    this.name,
+    this.description,
+    this.icon, {
+    this.team = 'Technical team',
+  });
   final String id;
   final String name;
   final String description;
@@ -51,48 +56,6 @@ const technicalServices = [
 
 // ───────────── Site visits (crew slots) ─────────────
 
-class SiteVisitType {
-  const SiteVisitType({
-    required this.id,
-    required this.name,
-    required this.description,
-    required this.icon,
-    required this.durationMinutes,
-    required this.slots,
-    this.needsReadyUnit = false,
-  });
-  final String id;
-  final String name;
-  final String description;
-  final IconData icon;
-  final int durationMinutes;
-
-  /// Start times in minutes after midnight — each crew has its own slots.
-  final List<int> slots;
-  final bool needsReadyUnit;
-}
-
-const siteVisitTypes = [
-  SiteVisitType(
-    id: 'construction',
-    name: 'Construction update',
-    description: 'Walk the site with our engineer and see your unit’s progress.',
-    icon: Icons.construction_outlined,
-    durationMinutes: 45,
-    slots: [10 * 60, 12 * 60, 14 * 60],
-  ),
-  SiteVisitType(
-    id: 'snagging',
-    name: 'Snagging',
-    description:
-        'Inspect your finished unit with our team and list anything to fix before handover.',
-    icon: Icons.fact_check_outlined,
-    durationMinutes: 90,
-    slots: [9 * 60, 11 * 60 + 30, 14 * 60],
-    needsReadyUnit: true,
-  ),
-];
-
 /// Whether the resident's unit is ready for site visits (snagging).
 const sampleUnitReadyForVisits = true;
 
@@ -102,21 +65,21 @@ enum ItemCategory { phone, keys, wallet, bag, kids, other }
 
 extension ItemCategoryX on ItemCategory {
   String get label => switch (this) {
-        ItemCategory.phone => 'Phone',
-        ItemCategory.keys => 'Keys',
-        ItemCategory.wallet => 'Wallet',
-        ItemCategory.bag => 'Bag',
-        ItemCategory.kids => 'Kids',
-        ItemCategory.other => 'Other',
-      };
+    ItemCategory.phone => 'Phone',
+    ItemCategory.keys => 'Keys',
+    ItemCategory.wallet => 'Wallet',
+    ItemCategory.bag => 'Bag',
+    ItemCategory.kids => 'Kids',
+    ItemCategory.other => 'Other',
+  };
   IconData get icon => switch (this) {
-        ItemCategory.phone => Icons.phone_iphone,
-        ItemCategory.keys => Icons.vpn_key_outlined,
-        ItemCategory.wallet => Icons.account_balance_wallet_outlined,
-        ItemCategory.bag => Icons.backpack_outlined,
-        ItemCategory.kids => Icons.toys_outlined,
-        ItemCategory.other => Icons.category_outlined,
-      };
+    ItemCategory.phone => Icons.phone_iphone,
+    ItemCategory.keys => Icons.vpn_key_outlined,
+    ItemCategory.wallet => Icons.account_balance_wallet_outlined,
+    ItemCategory.bag => Icons.backpack_outlined,
+    ItemCategory.kids => Icons.toys_outlined,
+    ItemCategory.other => Icons.category_outlined,
+  };
 }
 
 class FoundItem {
@@ -129,18 +92,48 @@ class FoundItem {
 }
 
 const sampleFoundItems = [
-  FoundItem('F-311', 'Black sunglasses (Ray-Ban)', ItemCategory.other,
-      'Main beach – near lifeguard tower 2', 'Today, 1:20 PM'),
-  FoundItem('F-309', 'Car key – Toyota', ItemCategory.keys,
-      'Clubhouse parking', 'Yesterday'),
-  FoundItem('F-305', 'Kids’ blue floaties', ItemCategory.kids,
-      'Lagoon pool', '26 Nov'),
-  FoundItem('F-302', 'Brown leather wallet', ItemCategory.wallet,
-      'Gym reception', '25 Nov'),
-  FoundItem('F-298', 'iPhone in a clear case', ItemCategory.phone,
-      'Beach restaurant', '24 Nov'),
-  FoundItem('F-290', 'Grey beach bag', ItemCategory.bag,
-      'Kids’ area', '22 Nov'),
+  FoundItem(
+    'F-311',
+    'Black sunglasses (Ray-Ban)',
+    ItemCategory.other,
+    'Main beach – near lifeguard tower 2',
+    'Today, 1:20 PM',
+  ),
+  FoundItem(
+    'F-309',
+    'Car key – Toyota',
+    ItemCategory.keys,
+    'Clubhouse parking',
+    'Yesterday',
+  ),
+  FoundItem(
+    'F-305',
+    'Kids’ blue floaties',
+    ItemCategory.kids,
+    'Lagoon pool',
+    '26 Nov',
+  ),
+  FoundItem(
+    'F-302',
+    'Brown leather wallet',
+    ItemCategory.wallet,
+    'Gym reception',
+    '25 Nov',
+  ),
+  FoundItem(
+    'F-298',
+    'iPhone in a clear case',
+    ItemCategory.phone,
+    'Beach restaurant',
+    '24 Nov',
+  ),
+  FoundItem(
+    'F-290',
+    'Grey beach bag',
+    ItemCategory.bag,
+    'Kids’ area',
+    '22 Nov',
+  ),
 ];
 
 const lostFoundDesk = 'Security office · Clubhouse ground floor · 24/7';
@@ -151,17 +144,17 @@ enum NewsCategory { construction, community, amenities, announcement }
 
 extension NewsCategoryX on NewsCategory {
   String get label => switch (this) {
-        NewsCategory.construction => 'Construction',
-        NewsCategory.community => 'Community',
-        NewsCategory.amenities => 'Amenities',
-        NewsCategory.announcement => 'Announcement',
-      };
+    NewsCategory.construction => 'Construction',
+    NewsCategory.community => 'Community',
+    NewsCategory.amenities => 'Amenities',
+    NewsCategory.announcement => 'Announcement',
+  };
   IconData get icon => switch (this) {
-        NewsCategory.construction => Icons.construction_outlined,
-        NewsCategory.community => Icons.groups_outlined,
-        NewsCategory.amenities => Icons.pool_outlined,
-        NewsCategory.announcement => Icons.campaign_outlined,
-      };
+    NewsCategory.construction => Icons.construction_outlined,
+    NewsCategory.community => Icons.groups_outlined,
+    NewsCategory.amenities => Icons.pool_outlined,
+    NewsCategory.announcement => Icons.campaign_outlined,
+  };
 }
 
 class NewsIssue {
@@ -187,7 +180,8 @@ const sampleNewsletter = [
     date: '27 Nov 2026',
     category: NewsCategory.construction,
     title: 'Phase B finishing works reach 85%',
-    summary: 'Facades are complete and interior finishing is moving ahead of plan.',
+    summary:
+        'Facades are complete and interior finishing is moving ahead of plan.',
     body:
         'Facade works across Phase B are now complete, and interior finishing has reached 85%. '
         'Landscaping of the central lagoon walkway starts next week. '
@@ -252,8 +246,7 @@ const sampleNotices = [
     id: 'nt-6',
     type: NoticeType.unitReady,
     title: 'Your unit is ready for site visits',
-    body:
-        'Villa B-214 is ready for snagging. Book a visit with our team to inspect your unit before handover.',
+    body: 'Villa B-214 is ready for snagging. Book a visit with our team to inspect your unit before handover.',
     when: '10:15 AM',
     today: true,
   ),
@@ -269,8 +262,7 @@ const sampleNotices = [
     id: 'nt-4',
     type: NoticeType.legal,
     title: 'Overdue payment – action required',
-    body:
-        'A payment on your account is overdue. Please settle it or contact Finance within 14 days to avoid legal action.',
+    body: 'A payment on your account is overdue. Please settle it or contact Finance within 14 days to avoid legal action.',
     when: 'Yesterday',
   ),
   AppNotice(

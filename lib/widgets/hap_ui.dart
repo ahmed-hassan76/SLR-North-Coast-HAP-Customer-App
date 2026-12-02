@@ -70,6 +70,7 @@ class HapPage extends StatelessWidget {
                   border: Border(top: BorderSide(color: hapLine)),
                 ),
                 child: Center(
+                  heightFactor: 1,
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 720),
                     child: bottom,
@@ -231,10 +232,7 @@ class HapButton extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(label),
-          if (icon != null) ...[
-            const SizedBox(width: 8),
-            Icon(icon, size: 19),
-          ],
+          if (icon != null) ...[const SizedBox(width: 8), Icon(icon, size: 19)],
         ],
       ),
     );
@@ -262,8 +260,8 @@ class HapChoice extends StatelessWidget {
     final fg = !enabled
         ? hapInk.withValues(alpha: .4)
         : selected
-            ? Colors.white
-            : hapNavy;
+        ? Colors.white
+        : hapNavy;
     return Semantics(
       selected: selected,
       button: true,
@@ -331,7 +329,12 @@ class HapBadge extends StatelessWidget {
 
 /// Rounded icon tile.
 class HapIconTile extends StatelessWidget {
-  const HapIconTile(this.icon, {super.key, this.color = hapNavy, this.size = 44});
+  const HapIconTile(
+    this.icon, {
+    super.key,
+    this.color = hapNavy,
+    this.size = 44,
+  });
   final IconData icon;
   final Color color;
   final double size;
@@ -407,11 +410,7 @@ Future<void> showHapSuccess(
                 color: hapWarmTint,
                 shape: BoxShape.circle,
               ),
-              child: const Icon(
-                Icons.check_rounded,
-                color: hapNavy,
-                size: 38,
-              ),
+              child: const Icon(Icons.check_rounded, color: hapNavy, size: 38),
             ),
             const SizedBox(height: 18),
             Text(
@@ -428,8 +427,10 @@ Future<void> showHapSuccess(
             if (reference != null) ...[
               const SizedBox(height: 16),
               Container(
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: hapWarmTint,
                   borderRadius: BorderRadius.circular(14),

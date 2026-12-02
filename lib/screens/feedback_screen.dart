@@ -11,7 +11,9 @@ class FeedbackScreen extends StatefulWidget {
     super.key,
     required this.resident,
     required this.repository,
+    this.initialType,
   });
+  final SubmissionType? initialType;
   final Resident resident;
   final SubmissionRepository repository;
 
@@ -24,7 +26,9 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
   final _message = TextEditingController();
   final _customCategory = TextEditingController();
   FeedbackCategory? _category;
-  SubmissionType? _type;
+  late SubmissionType? _type = widget.initialType;
+  ComplaintReason? _reason;
+  String? _petType, _error;
   bool _submitted = false;
 
   @override
@@ -37,12 +41,33 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
   Future<void> _submit() async {
     if (_submitted || !_formKey.currentState!.validate()) return;
     setState(() => _submitted = true);
-    widget.repository.submitFeedback(
-      _type!,
-      _message.text,
-      category: _category!,
-      customCategory: _customCategory.text,
-    );
+    try {
+      if (_type == SubmissionType.complaint) {
+        await widget.repository.submitComplaint(
+          _message.text,
+          category: _category!,
+          customCategory: _customCategory.text,
+          reason: _reason!,
+          petType: _petType,
+        );
+      } else {
+        widget.repository.submitFeedback(
+          _type!,
+          _message.text,
+          category: _category!,
+          customCategory: _customCategory.text,
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        setState(() {
+          _submitted = false;
+          _error = 'Your submission could not be saved. Please try again.';
+        });
+      }
+      return;
+    }
+    if (!mounted) return;
     await confirmSubmission(
       context,
       'Thank you for contacting us. Your submission has been received. If you reported a complaint, our team will contact you to follow up.',
@@ -88,6 +113,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                   ),
                   const SizedBox(height: 22),
                   DropdownButtonFormField<SubmissionType>(
+                    initialValue: _type,
                     isExpanded: true,
                     decoration: const InputDecoration(
                       labelText: 'Submission Type',
@@ -96,7 +122,13 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                       for (final type in SubmissionType.values)
                         DropdownMenuItem(value: type, child: Text(type.label)),
                     ],
-                    onChanged: (type) => _type = type,
+                    onChanged: _submitted || widget.initialType != null
+                        ? null
+                        : (type) => setState(() {
+                            _type = type;
+                            _reason = null;
+                            _petType = null;
+                          }),
                     validator: (value) =>
                         value == null ? 'Choose feedback or complaint.' : null,
                   ),
@@ -124,6 +156,40 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                     validator: (value) =>
                         value == null ? 'Choose a category.' : null,
                   ),
+                  if (_type == SubmissionType.complaint) ...[
+                    const SizedBox(height: 18),
+                    DropdownButtonFormField<ComplaintReason>(
+                      decoration: const InputDecoration(
+                        labelText: 'Complaint Reason',
+                      ),
+                      items: [
+                        for (final r in ComplaintReason.values)
+                          DropdownMenuItem(value: r, child: Text(r.label)),
+                      ],
+                      onChanged: (r) => setState(() {
+                        _reason = r;
+                        _petType = null;
+                      }),
+                      validator: (r) =>
+                          r == null ? 'Select a complaint reason.' : null,
+                    ),
+                    if (_reason == ComplaintReason.pets) ...[
+                      const SizedBox(height: 18),
+                      DropdownButtonFormField<String>(
+                        decoration: const InputDecoration(
+                          labelText: 'Pet concern',
+                        ),
+                        items: [
+                          for (final p in ComplaintReason.petTypes)
+                            DropdownMenuItem(value: p, child: Text(p)),
+                        ],
+                        onChanged: (p) => _petType = p,
+                        validator: (p) =>
+                            p == null ? 'Select a pet concern.' : null,
+                      ),
+                    ],
+                  ],
+                  if (_error != null) Text(_error!),
                   if (_category == FeedbackCategory.other) ...[
                     const SizedBox(height: 20),
                     TextFormField(

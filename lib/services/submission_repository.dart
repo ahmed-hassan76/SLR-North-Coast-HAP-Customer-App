@@ -1,8 +1,11 @@
+import '../config/app_services.dart';
 import '../models/resident.dart';
 import '../models/submissions.dart';
 import 'mock_auth_service.dart';
+import 'request_center.dart';
 
-/// One instance per running app. Refreshing the page or restarting clears it.
+/// Feedback and surveys retain their session history. New complaints also have
+/// a durable, resident-specific record in My Requests.
 class SubmissionRepository {
   SubmissionRepository(this.auth);
 
@@ -43,6 +46,54 @@ class SubmissionRepository {
     );
     _feedback.add(submission);
     return submission;
+  }
+
+  Future<FeedbackSubmission> submitComplaint(
+    String message, {
+    required FeedbackCategory category,
+    String? customCategory,
+    required ComplaintReason reason,
+    String? petType,
+  }) async {
+    final resident = _resident;
+    final validation = category.validateCustomCategory(customCategory);
+    if (validation != null || message.trim().isEmpty) {
+      throw ArgumentError(validation ?? 'Enter your message.');
+    }
+    if (reason == ComplaintReason.pets &&
+        !ComplaintReason.petTypes.contains(petType)) {
+      throw ArgumentError('Select a pet concern.');
+    }
+    final custom = category == FeedbackCategory.other
+        ? customCategory!.trim()
+        : null;
+    final pet = reason == ComplaintReason.pets ? petType : null;
+    final request = await RequestCenter.instance.saveDirect(
+      resident,
+      AppService.complaint,
+      action: [reason.label, ?pet].join(' / '),
+      details: message,
+      complaintFields: {
+        'category': category.label,
+        'customCategory': ?custom,
+        'reason': reason.name,
+        'petType': ?pet,
+        'followUpRequired': true,
+      },
+    );
+    final record = FeedbackSubmission(
+      request.reference,
+      resident,
+      request.createdAt.toUtc(),
+      type: SubmissionType.complaint,
+      message: message.trim(),
+      category: category,
+      customCategory: custom,
+      reason: reason,
+      petType: pet,
+    );
+    _feedback.add(record);
+    return record;
   }
 
   SurveySubmission submitSurvey(Map<SurveyQuestion, Rating> answers) {

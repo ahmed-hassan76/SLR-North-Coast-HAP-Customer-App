@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import '../config/appointment_config.dart';
 import '../models/appointment.dart';
+import '../data/more_sample_data.dart' show sampleUnitReadyForVisits;
 import '../models/booking_status.dart';
 import '../models/resident.dart';
 import '../models/stay_request.dart' show calendarDay;
@@ -23,8 +24,8 @@ class AppointmentRepository {
       (throw StateError('Please log in to book an appointment.'));
   String _dayKey(DateTime date) =>
       calendarDay(date).toIso8601String().split('T').first;
-  String _slotsKey(DateTime date, String departmentId) =>
-      '$_prefix${_dayKey(date)}/${Uri.encodeComponent(departmentId)}/';
+  String _slotsKey(DateTime date, String departmentId, String location) =>
+      '$_prefix${_dayKey(date)}/${Uri.encodeComponent(departmentId)}/${location == AppointmentConfig.office ? '' : '$location/'}';
 
   // Older slots held one booking. Later reservations append to that slot's history.
   List<Map<String, dynamic>> _history(String raw) {
@@ -34,19 +35,29 @@ class AppointmentRepository {
         : [data as Map<String, dynamic>];
   }
 
-  Future<Map<int, SlotStatus>> slots(DateTime date, String departmentId) async {
+  Future<Map<int, SlotStatus>> slots(
+    DateTime date,
+    String departmentId, {
+    String location = AppointmentConfig.office,
+  }) async {
     if (auth.currentResident == null) {
       throw StateError('Please log in to view appointments.');
     }
-    final records = await storage.readRecords(_slotsKey(date, departmentId));
+    final records = await storage.readRecords(
+      _slotsKey(date, departmentId, location),
+    );
     final booked = records
         .map((raw) => _history(raw).last)
-        .where((latest) => latest['cancelledAt'] == null)
+        .where(
+          (latest) =>
+              latest['cancelledAt'] == null &&
+              (latest['locationId'] ?? AppointmentConfig.office) == location,
+        )
         .map((latest) => latest['startMinute'] as int)
         .toSet();
     final now = clock();
     final slots = <int, SlotStatus>{};
-    for (final minute in AppointmentConfig.startMinutes) {
+    for (final minute in AppointmentConfig.minutesFor(location)) {
       final start = DateTime(date.year, date.month, date.day, 0, minute);
       if (booked.contains(minute)) {
         slots[minute] = SlotStatus.booked;
@@ -62,11 +73,33 @@ class AppointmentRepository {
   Future<Appointment> book(
     DateTime date,
     String departmentId,
-    int startMinute,
-  ) async {
+    int startMinute, {
+    String location = AppointmentConfig.office,
+    String? service,
+    String? certificateType,
+    int? visitors,
+    String? notes,
+  }) async {
     final resident = _resident;
     final day = calendarDay(date);
-    final key = '${_slotsKey(day, departmentId)}$startMinute';
+    final serviceName =
+        AppointmentConfig.catalog[departmentId]?[location]?[service];
+    if (serviceName == null) {
+      throw StateError('Select a service for this department and location.');
+    }
+    if (service == 'snagging' && !sampleUnitReadyForVisits) {
+      throw StateError('Your unit is not yet ready for snagging.');
+    }
+    if (service == 'certificate' &&
+        !AppointmentConfig.certificateTypes.contains(certificateType)) {
+      throw StateError('Select a certificate type.');
+    }
+    if (location == AppointmentConfig.site &&
+        visitors != null &&
+        (visitors < 1 || visitors > 4)) {
+      throw StateError('Choose one to four visitors.');
+    }
+    final key = '${_slotsKey(day, departmentId, location)}$startMinute';
     final raw = await storage.readRecord(key);
     final history = raw == null ? <Map<String, dynamic>>[] : _history(raw);
     if (_resident.id != resident.id) throw StateError('Please sign in again.');
@@ -80,18 +113,26 @@ class AppointmentRepository {
         .firstOrNull;
     if (department == null) throw StateError('Choose a department.');
     final start = DateTime(day.year, day.month, day.day, 0, startMinute);
-    if (!AppointmentConfig.startMinutes.contains(startMinute) ||
+    if (!AppointmentConfig.minutesFor(location).contains(startMinute) ||
         !start.isAfter(now)) {
       throw StateError('Choose a time slot that has not started.');
     }
     if (history.isNotEmpty && history.last['cancelledAt'] == null) {
       throw StateError('This slot has just been booked. Choose another time.');
     }
-    final slotId = 'APT-${_dayKey(day)}-${department.id}-$startMinute';
+    final slotId =
+        'APT-${_dayKey(day)}-${department.id}-$location-$startMinute';
     final appointment = Appointment(
       id: history.isEmpty ? slotId : '$slotId-${history.length + 1}',
       resident: resident,
       department: department,
+      locationId: location,
+      locationName: AppointmentConfig.locations[location],
+      serviceId: service,
+      serviceName: serviceName,
+      certificateType: service == 'certificate' ? certificateType : null,
+      visitors: location == AppointmentConfig.site ? visitors : null,
+      notes: location == AppointmentConfig.site ? notes?.trim() : null,
       date: day,
       startMinute: startMinute,
       endMinute: startMinute + AppointmentConfig.slotMinutes,
@@ -110,7 +151,7 @@ class AppointmentRepository {
   Future<void> cancel(Appointment selected) async {
     final resident = _resident;
     final key =
-        '${_slotsKey(selected.date, selected.department.id)}${selected.startMinute}';
+        '${_slotsKey(selected.date, selected.department.id, selected.locationId ?? AppointmentConfig.office)}${selected.startMinute}';
     final raw = await storage.readRecord(key);
     if (raw == null) throw StateError('This appointment could not be found.');
     final history = _history(raw);

@@ -60,17 +60,16 @@ class _LoginScreenState extends State<CreativeLoginScreen>
   }
 
   void _showForgotPassword() => _openSupport(
-        title: 'Forgot your password?',
-        message:
-            'Contact Hassan Allam Properties Customer Care with your registered '
-            'phone number and we will help you reset your password.',
-      );
+    title: 'Forgot your password?',
+    message:
+        'Contact Hassan Allam Properties Customer Care with your registered '
+        'phone number and we will help you reset your password.',
+  );
 
   void _showHelp() => _openSupport(
-        title: 'Need help logging in?',
-        message:
-            'Our Customer Care team is happy to help you access your account.',
-      );
+    title: 'Need help logging in?',
+    message: 'Our Customer Care team is happy to help you access your account.',
+  );
 
   InputDecoration _field(String label, IconData icon, {Widget? suffix}) {
     const idle = UnderlineInputBorder(
@@ -205,7 +204,10 @@ class _LoginScreenState extends State<CreativeLoginScreen>
               onPressed: _showForgotPassword,
               style: TextButton.styleFrom(
                 foregroundColor: hapNavy,
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 14),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 4,
+                  vertical: 14,
+                ),
                 textStyle: const TextStyle(
                   fontFamily: hapFont,
                   fontSize: 13.5,
@@ -218,6 +220,18 @@ class _LoginScreenState extends State<CreativeLoginScreen>
             ),
           ),
           const SizedBox(height: 10),
+          Align(
+            alignment: Alignment.centerLeft,
+            child: TextButton(
+              onPressed: () {
+                _phone.text = MockAuthService.demoResident.phone;
+                _password.text = MockAuthService.demoPassword;
+                _formKey.currentState?.validate();
+                setState(() => _error = null);
+              },
+              child: const Text('Use Demo Credentials'),
+            ),
+          ),
           _LoginButton(onPressed: _login),
         ],
       ),
@@ -262,8 +276,12 @@ class _LoginScreenState extends State<CreativeLoginScreen>
                                 elevation: 14,
                                 shadowColor: hapNavy.withValues(alpha: .35),
                                 child: Padding(
-                                  padding:
-                                      const EdgeInsets.fromLTRB(34, 30, 34, 30),
+                                  padding: const EdgeInsets.fromLTRB(
+                                    34,
+                                    30,
+                                    34,
+                                    30,
+                                  ),
                                   child: form,
                                 ),
                               ),
@@ -594,8 +612,9 @@ class _PillarPatternPainter extends CustomPainter {
     final paint = Paint()..isAntiAlias = true;
     var col = 0;
     for (var x = size.width - w - 14; x > -w; x -= w + gap, col++) {
-      final t = Curves.easeOutCubic
-          .transform(((progress * 1.7) - col * 0.09).clamp(0.0, 1.0));
+      final t = Curves.easeOutCubic.transform(
+        ((progress * 1.7) - col * 0.09).clamp(0.0, 1.0),
+      );
       if (t == 0) continue;
       final shift = col.isOdd ? h / 2 + vGap / 2 : 0.0;
       var row = 0;
@@ -620,10 +639,10 @@ class _SupportSheet extends StatelessWidget {
   final String message;
 
   IconData _icon(SupportContact c) => switch (c) {
-        SupportContact.hotline => Icons.call_outlined,
-        SupportContact.email => Icons.mail_outline,
-        SupportContact.whatsApp => Icons.chat_outlined,
-      };
+    SupportContact.hotline => Icons.call_outlined,
+    SupportContact.email => Icons.mail_outline,
+    SupportContact.whatsApp => Icons.chat_outlined,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -656,8 +675,10 @@ class _SupportSheet extends StatelessWidget {
             for (final c in SupportContact.values)
               Container(
                 margin: const EdgeInsets.only(bottom: 10),
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
                 decoration: BoxDecoration(
                   color: hapWarmTint,
                   borderRadius: BorderRadius.circular(8),

@@ -1,15 +1,14 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:customer_app/app/portal_app.dart';
 import 'package:customer_app/config/appointment_config.dart';
 import 'package:customer_app/models/appointment.dart';
 import 'package:customer_app/models/booking_status.dart';
 import 'package:customer_app/models/resident.dart';
+import 'package:customer_app/screens/my_appointments_screen.dart';
+import 'package:customer_app/screens/schedule_appointment_screen.dart';
 import 'package:customer_app/services/appointment_repository.dart';
 import 'package:customer_app/services/mock_auth_service.dart';
-import 'package:customer_app/services/stay_repository.dart';
-import 'package:customer_app/services/submission_repository.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -63,18 +62,20 @@ void main() {
   });
 
   test(
-    'five department IDs, eight hourly slots and exact same-day cutoff',
+    'three department IDs, six office slots and exact same-day cutoff',
     () async {
       expect(AppointmentConfig.departments.map((d) => d.name), [
-        for (var i = 1; i <= 5; i++) 'Department $i',
+        'TCRM',
+        'CRM',
+        'Collections',
       ]);
       expect(
         AppointmentConfig.departments.map((d) => d.id).toSet(),
-        hasLength(5),
+        hasLength(3),
       );
       final slots = await repo.slots(today, 'dept-1');
-      expect(slots.keys, [540, 600, 660, 720, 780, 840, 900, 960]);
-      expect(slots[540], SlotStatus.elapsed);
+      expect(slots.keys, [600, 660, 720, 780, 840, 900]);
+      expect(slots.containsKey(540), isFalse);
       expect(slots[600], SlotStatus.elapsed);
       expect(slots[660], SlotStatus.available);
       now = DateTime(2028, 5, 10, 17);
@@ -91,32 +92,41 @@ void main() {
 
   test('invalid date, invalid department, unavailable time, and signed-out booking are rejected', () async {
     await expectLater(
-      repo.book(DateTime(2028, 5, 9), 'dept-1', 660),
+      repo.book(DateTime(2028, 5, 9), 'dept-1', 660, service: 'ownership'),
       throwsStateError,
     );
     await expectLater(repo.book(today, 'missing', 660), throwsStateError);
-    await expectLater(repo.book(today, 'dept-1', 600), throwsStateError);
-    await expectLater(repo.book(today, 'dept-1', 690), throwsStateError);
+    await expectLater(
+      repo.book(today, 'dept-1', 600, service: 'ownership'),
+      throwsStateError,
+    );
+    await expectLater(
+      repo.book(today, 'dept-1', 690, service: 'ownership'),
+      throwsStateError,
+    );
     auth.currentResident = null;
-    await expectLater(repo.book(today, 'dept-1', 660), throwsStateError);
+    await expectLater(
+      repo.book(today, 'dept-1', 660, service: 'ownership'),
+      throwsStateError,
+    );
     await expectLater(repo.myAppointments(), throwsStateError);
     expect(disk, isEmpty);
   });
 
   test('exclusive bookings persist, filter by resident, and group upcoming before past', () async {
-    final a = await repo.book(today, 'dept-1', 660);
-    final b = await repo.book(tomorrow, 'dept-1', 660);
-    final c = await repo.book(today, 'dept-2', 660);
+    final a = await repo.book(today, 'dept-1', 660, service: 'ownership');
+    final b = await repo.book(tomorrow, 'dept-1', 660, service: 'ownership');
+    final c = await repo.book(today, 'dept-2', 660, service: 'reschedule');
     expect({a.id, b.id, c.id}, hasLength(3));
     expect((await repo.slots(today, 'dept-1'))[660], SlotStatus.booked);
-    expect((await repo.slots(today, 'dept-3'))[660], SlotStatus.available);
+    expect((await repo.slots(today, 'dept-4'))[660], SlotStatus.available);
     expect(
       (await repo.slots(DateTime(2028, 5, 14), 'dept-1'))[660],
       SlotStatus.available,
     );
     Future<bool> compete() async {
       try {
-        await repo.book(tomorrow, 'dept-2', 600);
+        await repo.book(tomorrow, 'dept-2', 600, service: 'reschedule');
         return true;
       } on StateError {
         return false;
@@ -133,8 +143,11 @@ void main() {
       phone: '01000000001',
     );
     expect(await repo.myAppointments(), isEmpty);
-    await expectLater(repo.book(tomorrow, 'dept-1', 660), throwsStateError);
-    await repo.book(tomorrow, 'dept-5', 600);
+    await expectLater(
+      repo.book(tomorrow, 'dept-1', 660, service: 'ownership'),
+      throwsStateError,
+    );
+    await repo.book(tomorrow, 'dept-4', 600, service: 'handover');
     auth.currentResident = MockAuthService.demoResident;
     now = tomorrow;
     final reopened = AppointmentRepository(auth, clock: () => now);
@@ -142,12 +155,150 @@ void main() {
     expect(bookings, hasLength(4));
     expect(bookings.take(2).map((b) => b.startMinute), [600, 660]);
     final restored = bookings.firstWhere((r) => r.id == a.id);
-    expect(restored.department.name, 'Department 1');
+    expect(restored.department.name, 'CRM');
     expect(restored.endMinute, 720);
     expect(restored.date, today);
     expect(restored.resident.phone, '01000000000');
     expect(restored.bookedAt, DateTime(2028, 5, 10, 10).toUtc());
   });
+
+  test(
+    'department and location catalogs expose exactly the supported services',
+    () {
+      final catalog = AppointmentConfig.catalog;
+      expect(catalog['dept-4']![AppointmentConfig.office]!.values, [
+        'Violation Orders',
+        'Handover Inquiries',
+        'Core Modifications (Post-Handover)',
+        'Shell Modifications (Post-Handover)',
+      ]);
+      expect(catalog['dept-4']![AppointmentConfig.site]!.values, [
+        'Construction Updates',
+        'Snagging',
+      ]);
+      expect(catalog['dept-1']!.keys, [AppointmentConfig.office]);
+      expect(catalog['dept-1']![AppointmentConfig.office]!.values, [
+        'Ownership Change',
+        'New Annex Execution',
+        'Certificate Issuance',
+        'Postpone Cheques',
+        'Handover Cheques',
+      ]);
+      expect(catalog['dept-2']![AppointmentConfig.office]!.values, [
+        'Reschedule Payment',
+      ]);
+      expect(AppointmentConfig.certificateTypes, [
+        'Ownership Certificate',
+        'Clearance Certificate',
+      ]);
+    },
+  );
+
+  test(
+    'validates required service and certificate, and persists the selection',
+    () async {
+      await Future.wait(
+        [
+          repo.book(tomorrow, 'dept-4', 600),
+          repo.book(tomorrow, 'dept-4', 600, service: 'construction'),
+          repo.book(
+            tomorrow,
+            'dept-1',
+            600,
+            service: 'ownership',
+            location: AppointmentConfig.site,
+          ),
+          repo.book(tomorrow, 'dept-1', 600, service: 'certificate'),
+          repo.book(
+            tomorrow,
+            'dept-1',
+            600,
+            service: 'certificate',
+            certificateType: 'Other',
+          ),
+        ].map((attempt) => expectLater(attempt, throwsStateError)),
+      );
+      expect(disk, isEmpty);
+      for (final (index, type) in AppointmentConfig.certificateTypes.indexed) {
+        await repo.book(
+          tomorrow,
+          'dept-1',
+          600 + 60 * index,
+          service: 'certificate',
+          certificateType: type,
+        );
+      }
+      final saved = await AppointmentRepository(
+        auth,
+        clock: () => now,
+      ).myAppointments();
+      expect(
+        saved.map((a) => a.certificateType),
+        AppointmentConfig.certificateTypes,
+      );
+      expect(saved.first.locationName, 'Head Office');
+      expect(saved.first.serviceName, 'Certificate Issuance');
+    },
+  );
+
+  test(
+    'site and office bookings are independent, including after cancellation',
+    () async {
+      const site = AppointmentConfig.site;
+      final office = await repo.book(
+        tomorrow,
+        'dept-4',
+        600,
+        service: 'violation',
+      );
+      expect((await repo.slots(tomorrow, 'dept-4', location: site)).keys, [
+        600,
+        660,
+        720,
+        780,
+        840,
+      ]);
+      final visit = await repo.book(
+        tomorrow,
+        'dept-4',
+        600,
+        location: site,
+        service: 'construction',
+        visitors: 3,
+        notes: 'Access needed',
+      );
+      expect(visit.id, isNot(office.id));
+      expect(visit.endMinute - visit.startMinute, 60);
+      expect(visit.visitors, 3);
+      expect(visit.notes, 'Access needed');
+      await expectLater(
+        repo.book(tomorrow, 'dept-4', 600, location: site, service: 'snagging'),
+        throwsStateError,
+      );
+      await expectLater(
+        repo.book(tomorrow, 'dept-4', 900, location: site, service: 'snagging'),
+        throwsStateError,
+      );
+      await repo.cancel(visit);
+      expect((await repo.slots(tomorrow, 'dept-4'))[600], SlotStatus.booked);
+      expect(
+        (await repo.slots(tomorrow, 'dept-4', location: site))[600],
+        SlotStatus.available,
+      );
+      final replacement = await repo.book(
+        tomorrow,
+        'dept-4',
+        600,
+        location: site,
+        service: 'snagging',
+      );
+      expect(replacement.id, isNot(visit.id));
+      expect(
+        (await repo.myAppointments()).last.statusOn(now),
+        BookingStatus.cancelled,
+      );
+    },
+  );
 
   Future<void> tap(WidgetTester t, Finder f) async {
     await t.ensureVisible(f);
@@ -156,7 +307,12 @@ void main() {
   }
 
   test('cancellation uses local midnight and completion follows the end of the slot', () async {
-    final booking = await repo.book(tomorrow, 'dept-1', 660);
+    final booking = await repo.book(
+      tomorrow,
+      'dept-1',
+      660,
+      service: 'ownership',
+    );
     now = DateTime(2028, 5, 10, 23, 59, 59);
     expect(booking.canCancelOn(now.toUtc()), isTrue);
     for (final time in [tomorrow, booking.start, booking.end]) {
@@ -176,11 +332,28 @@ void main() {
   });
 
   test('legacy bookings can be cancelled and rebooked without losing resident history', () async {
-    final first = await repo.book(tomorrow, 'dept-1', 660);
+    final first = await repo.book(
+      tomorrow,
+      'dept-1',
+      660,
+      service: 'ownership',
+    );
     disk[disk.keys.single] = jsonEncode(
-      first.toJson(),
+      first.toJson()..removeWhere(
+        (k, _) => {
+          'locationId',
+          'locationName',
+          'serviceId',
+          'serviceName',
+        }.contains(k),
+      ),
     ); // Original single-booking format.
-    final otherSlot = await repo.book(tomorrow, 'dept-1', 720);
+    final otherSlot = await repo.book(
+      tomorrow,
+      'dept-1',
+      720,
+      service: 'ownership',
+    );
     const otherResident = Resident(
       id: 'RES002',
       name: 'Other resident',
@@ -195,7 +368,12 @@ void main() {
     expect((await repo.slots(tomorrow, 'dept-1'))[720], SlotStatus.booked);
     await expectLater(repo.cancel(first), throwsStateError);
     auth.currentResident = otherResident;
-    final replacement = await repo.book(tomorrow, 'dept-1', 660);
+    final replacement = await repo.book(
+      tomorrow,
+      'dept-1',
+      660,
+      service: 'ownership',
+    );
     expect(replacement.id, isNot(first.id));
     expect((await repo.myAppointments()).single.id, replacement.id);
     auth.currentResident = MockAuthService.demoResident;
@@ -213,12 +391,32 @@ void main() {
   });
 
   test('sorts scheduled, completed and cancelled bookings in their respective orders', () async {
-    final early = await repo.book(today, 'dept-1', 660);
-    final late = await repo.book(today, 'dept-1', 720);
-    final future = await repo.book(tomorrow, 'dept-1', 600);
-    final later = await repo.book(tomorrow, 'dept-1', 660);
-    final firstCancelled = await repo.book(tomorrow, 'dept-1', 780);
-    final lastCancelled = await repo.book(tomorrow, 'dept-1', 540);
+    final early = await repo.book(today, 'dept-1', 660, service: 'ownership');
+    final late = await repo.book(today, 'dept-1', 720, service: 'ownership');
+    final future = await repo.book(
+      tomorrow,
+      'dept-1',
+      600,
+      service: 'ownership',
+    );
+    final later = await repo.book(
+      tomorrow,
+      'dept-1',
+      660,
+      service: 'ownership',
+    );
+    final firstCancelled = await repo.book(
+      tomorrow,
+      'dept-1',
+      780,
+      service: 'ownership',
+    );
+    final lastCancelled = await repo.book(
+      tomorrow,
+      'dept-1',
+      840,
+      service: 'ownership',
+    );
     await repo.cancel(firstCancelled);
     now = now.add(const Duration(seconds: 1));
     await repo.cancel(lastCancelled);
@@ -241,10 +439,16 @@ void main() {
       final slots = await repo.slots(date, 'dept-1');
       if (weekend) {
         expect(slots.values, isNot(contains(SlotStatus.available)));
-        await expectLater(repo.book(date, 'dept-1', 540), throwsStateError);
+        await expectLater(
+          repo.book(date, 'dept-1', 600, service: 'ownership'),
+          throwsStateError,
+        );
       } else {
         expect(slots.values, everyElement(SlotStatus.available));
-        expect((await repo.book(date, 'dept-1', 540)).date, date);
+        expect(
+          (await repo.book(date, 'dept-1', 600, service: 'ownership')).date,
+          date,
+        );
       }
     }
     expect(disk, hasLength(5));
@@ -257,7 +461,7 @@ void main() {
       final saved = Appointment(
         id: 'previous-booking',
         resident: MockAuthService.demoResident,
-        department: AppointmentConfig.departments.first,
+        department: const Department('dept-1', 'Department 1'),
         date: friday,
         startMinute: 540,
         endMinute: 600,
@@ -267,7 +471,14 @@ void main() {
         saved.toJson(),
       );
       expect((await repo.myAppointments()).single.id, saved.id);
-      expect((await repo.slots(friday, 'dept-1'))[540], SlotStatus.booked);
+      expect((await repo.slots(friday, 'dept-1')).containsKey(540), isFalse);
+      final old = (await repo.myAppointments()).single;
+      expect(old.startMinute, 540);
+      await repo.cancel(old);
+      expect(
+        (await repo.myAppointments()).single.statusOn(now),
+        BookingStatus.cancelled,
+      );
     },
   );
 
@@ -277,11 +488,22 @@ void main() {
     addTearDown(t.view.resetDevicePixelRatio);
     addTearDown(t.view.resetPhysicalSize);
     await t.pumpWidget(
-      PortalApp(
-        auth: auth,
-        repository: SubmissionRepository(auth),
-        stays: StayRepository(auth),
-        appointments: repo,
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: TextButton(
+              onPressed: () => Navigator.pushNamed(context, '/my-appointments'),
+              child: const Text('My Appointments'),
+            ),
+          ),
+        ),
+        routes: {
+          '/my-appointments': (_) => MyAppointmentsScreen(repository: repo),
+          '/appointment': (_) => ScheduleAppointmentScreen(
+            resident: auth.currentResident!,
+            repository: repo,
+          ),
+        },
       ),
     );
     await t.pumpAndSettle();
@@ -303,7 +525,12 @@ void main() {
     'an open appointment card updates at midnight and after its end time',
     (t) async {
       now = DateTime(2028, 5, 10, 23, 59, 50);
-      final booking = await repo.book(tomorrow, 'dept-1', 660);
+      final booking = await repo.book(
+        tomorrow,
+        'dept-1',
+        660,
+        service: 'ownership',
+      );
       await openMyAppointments(t);
       expect(find.text('Cancel Appointment'), findsOneWidget);
       now = tomorrow;
@@ -333,15 +560,19 @@ void main() {
   }
 
   Future<void> department(WidgetTester t, String name) async {
-    await tap(t, find.byType(DropdownButtonFormField<String>));
+    await tap(t, find.byType(DropdownButtonFormField<String>).first);
     await tap(t, find.text(name).last);
+    if (name == 'CRM') {
+      await tap(t, find.byType(DropdownButtonFormField<String>).last);
+      await tap(t, find.text('Ownership Change').last);
+    }
   }
 
   testWidgets(
     'keep, failed save, successful cancellation and a confirmation after midnight',
     (t) async {
-      await repo.book(tomorrow, 'dept-1', 660);
-      await repo.book(tomorrow, 'dept-2', 660);
+      await repo.book(tomorrow, 'dept-1', 660, service: 'ownership');
+      await repo.book(tomorrow, 'dept-2', 660, service: 'reschedule');
       await openMyAppointments(t);
       final cancel = find.text('Cancel Appointment');
       final yes = find.text('Yes, Cancel Appointment');
@@ -399,7 +630,7 @@ void main() {
         t.widget<TextField>(dateField).controller!.text,
         locale.formatShortDate(DateTime(2028, 5, 14)),
       );
-      await department(t, 'Department 1');
+      await department(t, 'CRM');
       await tap(t, find.byType(ChoiceChip).first);
       // Simulate a selection returned under an older working-day configuration.
       await tap(t, find.byTooltip('Select Appointment Date'));
@@ -414,18 +645,69 @@ void main() {
   );
 
   testWidgets(
+    'changing TCRM location clears both service and slot, and CRM certificates require a type',
+    (t) async {
+      await open(t);
+      await pickDate(t, 11);
+      Future<void> select(String label, String text) async {
+        final field = find.byWidgetPredicate(
+          (w) =>
+              w is DropdownButtonFormField<String> &&
+              w.decoration.labelText == label,
+        );
+        await tap(t, field);
+        await tap(t, find.text(text).last);
+      }
+
+      await select('Department', 'TCRM');
+      await select('Location', 'Head Office');
+      await select('Requested Service', 'Violation Orders');
+      await tap(t, find.byType(ChoiceChip).first);
+      await select('Location', 'Site Visit');
+      expect(find.byType(ChoiceChip), findsNothing);
+      expect(find.text('Violation Orders'), findsNothing);
+      await select('Requested Service', 'Construction Updates');
+      expect(find.byType(ChoiceChip), findsNWidgets(5));
+      expect(
+        t
+            .widgetList<ChoiceChip>(find.byType(ChoiceChip))
+            .any((c) => c.selected),
+        isFalse,
+      );
+      await select('Department', 'CRM');
+      expect(find.text('Location: Head Office'), findsOneWidget);
+      await select('Requested Service', 'Certificate Issuance');
+      await tap(t, find.text('Confirm Appointment'));
+      expect(find.text('Choose a certificate type.'), findsOneWidget);
+      expect(find.byType(ChoiceChip), findsNothing);
+      await select('Certificate Type', 'Clearance Certificate');
+      expect(find.byType(ChoiceChip), findsNWidgets(6));
+      await tap(t, find.byType(ChoiceChip).first);
+      await tap(t, find.text('Confirm Appointment'));
+      expect(
+        find.descendant(
+          of: find.byType(AlertDialog),
+          matching: find.text('Clearance Certificate'),
+        ),
+        findsOneWidget,
+      );
+      await tap(t, find.text('OK'));
+    },
+  );
+
+  testWidgets(
     'date and department reset selection, booked slots disable, confirmation saves once and returns home',
     (t) async {
       await open(t);
       await tap(t, find.text('Confirm Appointment'));
       expect(find.text('Select your appointment date.'), findsOneWidget);
       await pickDate(t, 10);
-      await department(t, 'Department 1');
-      expect(find.byType(ChoiceChip), findsNWidgets(8));
+      await department(t, 'CRM');
+      expect(find.byType(ChoiceChip), findsNWidgets(6));
       final slotLabel = AppointmentConfig.range(660, 720);
       final chip = find.widgetWithText(ChoiceChip, slotLabel);
       await tap(t, chip);
-      await department(t, 'Department 2');
+      await department(t, 'Collections');
       expect(t.widget<ChoiceChip>(chip).selected, isFalse);
       await tap(t, chip);
       await pickDate(t, 11);
@@ -437,7 +719,7 @@ void main() {
       expect(find.text('Appointment Confirmed!'), findsNothing);
       fail = false;
       // Another booking wins the slot after this screen has displayed it.
-      await repo.book(tomorrow, 'dept-2', 660);
+      await repo.book(tomorrow, 'dept-2', 660, service: 'reschedule');
       await tap(t, chip);
       await tap(t, find.text('Confirm Appointment'));
       expect(t.widget<ChoiceChip>(chip).onSelected, isNull);
@@ -463,9 +745,9 @@ void main() {
         findsOneWidget,
       );
       await tap(t, find.text('OK'));
-      expect(find.text('Welcome, Demo Resident'), findsOneWidget);
+      expect(find.text('My Appointments'), findsOneWidget);
       await tap(t, find.text('My Appointments'));
-      expect(find.text('Department 2'), findsNWidgets(2));
+      expect(find.text('Collections'), findsNWidgets(2));
       expect(find.text('Upcoming appointments'), findsOneWidget);
     },
   );

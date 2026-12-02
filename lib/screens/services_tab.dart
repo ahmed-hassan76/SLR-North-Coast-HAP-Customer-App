@@ -2,13 +2,14 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../config/app_feature_registry.dart';
+import '../config/app_services.dart';
+import '../models/submissions.dart';
 import '../services/request_center.dart';
 import '../theme/portal_theme.dart';
 import '../widgets/hap_ui.dart';
 import 'lost_found_screen.dart';
 import 'my_requests_screen.dart';
 import 'resale_screen.dart';
-import 'site_visit_screen.dart';
 import 'technical_services_screen.dart';
 
 /// Services tab: everything the resident can request, plus live tracking
@@ -20,8 +21,13 @@ class ServicesTab extends StatefulWidget {
 }
 
 class _Service {
-  const _Service(this.icon, this.title, this.caption, this.open,
-      {this.keywords = ''});
+  const _Service(
+    this.icon,
+    this.title,
+    this.caption,
+    this.open, {
+    this.keywords = '',
+  });
   final IconData icon;
   final String title;
   final String caption;
@@ -32,6 +38,22 @@ class _Service {
 void _push(BuildContext c, Widget page) =>
     Navigator.push(c, MaterialPageRoute<void>(builder: (_) => page));
 
+final _appointments = [
+  _Service(
+    Icons.construction_outlined,
+    'Site visit',
+    'Construction updates & snagging',
+    (c) => Navigator.pushNamed(c, '/site-visit'),
+    keywords: 'construction snagging inspection زيارة موقع معاينة',
+  ),
+  _Service(
+    Icons.storefront_outlined,
+    'Department appointment',
+    'Book a time at our office',
+    (c) => Navigator.pushNamed(c, appointmentFeature.route),
+    keywords: 'appointment branch office meeting ميعاد حجز فرع',
+  ),
+];
 final _main = [
   _Service(
     Icons.build_outlined,
@@ -39,20 +61,6 @@ final _main = [
     'Violations, modifications, handover, parking',
     (c) => _push(c, const TechnicalServicesScreen()),
     keywords: 'violation modification handover parking core shell maintenance صيانة مخالفة تعديلات استلام جراج',
-  ),
-  _Service(
-    Icons.construction_outlined,
-    'Site visit',
-    'Construction updates & snagging',
-    (c) => _push(c, const SiteVisitScreen()),
-    keywords: 'construction snagging inspection زيارة موقع معاينة',
-  ),
-  _Service(
-    Icons.storefront_outlined,
-    'Branch visit',
-    'Book a time at our office',
-    (c) => Navigator.pushNamed(c, appointmentFeature.route),
-    keywords: 'appointment branch office meeting ميعاد حجز فرع',
   ),
   _Service(
     Icons.sell_outlined,
@@ -63,6 +71,20 @@ final _main = [
   ),
 ];
 
+final _direct = [
+  for (final s in AppService.values)
+    _Service(Icons.assignment_outlined, s.label, s.actions.join(' / '), (c) {
+      if (s == AppService.complaint) {
+        Navigator.pushNamed(
+          c,
+          feedbackFeature.route,
+          arguments: SubmissionType.complaint,
+        );
+      } else {
+        Navigator.pushNamed(c, '/direct-request', arguments: s);
+      }
+    }),
+];
 final _other = [
   _Service(
     Icons.calendar_month_outlined,
@@ -101,6 +123,8 @@ class _ServicesTabState extends State<ServicesTab> {
   @override
   Widget build(BuildContext context) {
     final top = MediaQuery.paddingOf(context).top;
+    final appointments = _appointments.where(_match).toList();
+    final direct = _direct.where(_match).toList();
     final main = _main.where(_match).toList();
     final other = _other.where(_match).toList();
     final searching = _query.trim().isNotEmpty;
@@ -110,126 +134,144 @@ class _ServicesTabState extends State<ServicesTab> {
         statusBarColor: Colors.transparent,
       ),
       child: Scaffold(
-      backgroundColor: hapCanvas,
-      body: ListView(
-        padding: EdgeInsets.zero,
-        children: [
-          // Navy header with search.
-          Container(
-            padding: EdgeInsets.fromLTRB(20, top + 22, 20, 24),
-            decoration: const BoxDecoration(
-              color: hapNavy,
-              borderRadius: BorderRadius.vertical(bottom: Radius.circular(28)),
+        backgroundColor: hapCanvas,
+        body: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            // Navy header with search.
+            Container(
+              padding: EdgeInsets.fromLTRB(20, top + 22, 20, 24),
+              decoration: const BoxDecoration(
+                color: hapNavy,
+                borderRadius: BorderRadius.vertical(
+                  bottom: Radius.circular(28),
+                ),
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 720),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Semantics(
+                        header: true,
+                        child: const Text(
+                          'Services',
+                          style: TextStyle(
+                            fontFamily: hapHeadlineFont,
+                            fontSize: 32,
+                            letterSpacing: 1.2,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'How can we help you today?',
+                        style: TextStyle(
+                          fontFamily: hapFont,
+                          fontSize: 14.5,
+                          color: hapWarmGrey,
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      TextField(
+                        controller: _search,
+                        onChanged: (v) => setState(() => _query = v),
+                        style: const TextStyle(
+                          fontFamily: hapFont,
+                          color: hapNavy,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: 'Search services',
+                          hintStyle: TextStyle(
+                            fontFamily: hapFont,
+                            color: hapInk.withValues(alpha: .7),
+                          ),
+                          prefixIcon: const Icon(Icons.search, color: hapNavy),
+                          suffixIcon: searching
+                              ? IconButton(
+                                  tooltip: 'Clear',
+                                  icon: const Icon(Icons.close, color: hapInk),
+                                  onPressed: () => setState(() {
+                                    _search.clear();
+                                    _query = '';
+                                  }),
+                                )
+                              : null,
+                          filled: true,
+                          fillColor: Colors.white,
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 15,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(16),
+                            borderSide: BorderSide.none,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ),
-            child: Center(
+            Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 720),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Semantics(
-                      header: true,
-                      child: const Text(
-                        'Services',
-                        style: TextStyle(
-                          fontFamily: hapHeadlineFont,
-                          fontSize: 32,
-                          letterSpacing: 1.2,
-                          color: Colors.white,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    const Text(
-                      'How can we help you today?',
-                      style: TextStyle(
-                        fontFamily: hapFont,
-                        fontSize: 14.5,
-                        color: hapWarmGrey,
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    TextField(
-                      controller: _search,
-                      onChanged: (v) => setState(() => _query = v),
-                      style: const TextStyle(
-                        fontFamily: hapFont,
-                        color: hapNavy,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: 'Search services',
-                        hintStyle: TextStyle(
-                          fontFamily: hapFont,
-                          color: hapInk.withValues(alpha: .7),
-                        ),
-                        prefixIcon: const Icon(Icons.search, color: hapNavy),
-                        suffixIcon: searching
-                            ? IconButton(
-                                tooltip: 'Clear',
-                                icon: const Icon(Icons.close, color: hapInk),
-                                onPressed: () => setState(() {
-                                  _search.clear();
-                                  _query = '';
-                                }),
-                              )
-                            : null,
-                        filled: true,
-                        fillColor: Colors.white,
-                        contentPadding:
-                            const EdgeInsets.symmetric(vertical: 15),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                          borderSide: BorderSide.none,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-          Center(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 720),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(18, 22, 18, 32),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (!searching) ...[
-                      const _ActiveRequests(),
-                    ],
-                    if (main.isNotEmpty) ...[
-                      const HapSectionTitle('Request a service'),
-                      const SizedBox(height: 12),
-                      _MainGrid(services: main),
-                      const SizedBox(height: 26),
-                    ],
-                    if (other.isNotEmpty) ...[
-                      const HapSectionTitle('Also for you'),
-                      const SizedBox(height: 12),
-                      for (final s in other) ...[
-                        _Row(service: s),
-                        const SizedBox(height: 10),
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(18, 22, 18, 32),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (!searching) ...[const _ActiveRequests()],
+                      if (appointments.isNotEmpty) ...[
+                        const HapSectionTitle('Book an Appointment'),
+                        const SizedBox(height: 12),
+                        _MainGrid(services: appointments),
+                        const SizedBox(height: 26),
                       ],
-                    ],
-                    if (main.isEmpty && other.isEmpty)
-                      Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 40),
-                        child: Text(
-                          'No matching service.\nTry another word or call us on 19172.',
-                          textAlign: TextAlign.center,
-                          style: hapBody,
+                      if (direct.isNotEmpty) ...[
+                        const HapSectionTitle('App Services'),
+                        const SizedBox(height: 12),
+                        for (final s in direct) ...[
+                          _Row(service: s),
+                          const SizedBox(height: 10),
+                        ],
+                      ],
+                      if (main.isNotEmpty) ...[
+                        const HapSectionTitle('Request a service'),
+                        const SizedBox(height: 12),
+                        _MainGrid(services: main),
+                        const SizedBox(height: 26),
+                      ],
+                      if (other.isNotEmpty) ...[
+                        const HapSectionTitle('Also for you'),
+                        const SizedBox(height: 12),
+                        for (final s in other) ...[
+                          _Row(service: s),
+                          const SizedBox(height: 10),
+                        ],
+                      ],
+                      if (main.isEmpty &&
+                          other.isEmpty &&
+                          appointments.isEmpty &&
+                          direct.isEmpty)
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 40),
+                          child: Text(
+                            'No matching service.\nTry another word or call us on 19172.',
+                            textAlign: TextAlign.center,
+                            style: hapBody,
+                          ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
-    ),
     );
   }
 }
@@ -322,15 +364,17 @@ class _Row extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(service.title, style: hapLabel),
-                const SizedBox(height: 2),
-                Text(
-                  service.caption,
-                  style: const TextStyle(
-                    fontFamily: hapFont,
-                    fontSize: 12.5,
-                    color: hapInk,
+                if (service.caption.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(
+                    service.caption,
+                    style: const TextStyle(
+                      fontFamily: hapFont,
+                      fontSize: 12.5,
+                      color: hapInk,
+                    ),
                   ),
-                ),
+                ],
               ],
             ),
           ),
@@ -395,16 +439,20 @@ class _ActiveRequests extends StatelessWidget {
                         children: [
                           Row(
                             children: [
-                              Text(
-                                r.reference,
-                                style: const TextStyle(
-                                  fontFamily: hapNumberFont,
-                                  fontSize: 12,
-                                  fontWeight: FontWeight.w600,
-                                  color: hapWarmGrey,
+                              Expanded(
+                                child: Text(
+                                  r.reference,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    fontFamily: hapNumberFont,
+                                    fontSize: 12,
+                                    fontWeight: FontWeight.w600,
+                                    color: hapWarmGrey,
+                                  ),
                                 ),
                               ),
-                              const Spacer(),
+                              const SizedBox(width: 6),
                               Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 9,

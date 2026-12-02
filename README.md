@@ -55,13 +55,17 @@ For each topic, supply its FAQ questions and answers, an intent, and common phra
 
 Edit `lib/config/customer_support_config.dart` to update all customer support methods in both help interfaces.
 
+### Direct app requests
+
+The Services tab reads its direct requests from `lib/config/app_services.dart`. Work Permit and Consumption Fee have selectable actions. File a Complaint opens the existing feedback form and records a reason and, for Pets, a pet concern. Requests are saved in local storage under `hap.direct.v1/` by resident and unique request ID. Open **More → My requests** to track them. Department services and direct requests also supply the FAQ and local assistant through `app_feature_registry.dart`.
+
 ### Department appointments
 
-Choose **Book Appointment** on the home page, pick a date and department, select an available slot, and confirm. Open **My Appointments** after signing in again to see the saved booking. For a browser restart test, use the same Chrome profile and localhost address described above.
+In **Services → Book an Appointment**, choose a date, department, location (for TCRM), service and available slot. Certificate Issuance also requires a certificate type. Head Office offers one-hour slots from 10 AM to 4 PM and Site Visit from 10 AM to 3 PM, Sunday through Thursday. Open **My Appointments** after signing in again to see the saved booking. For a browser restart test, use the same Chrome profile and localhost address described above.
 
 Edit `lib/config/appointment_config.dart` for department names, opening and closing hours, slot duration, or working weekdays. Keep the department ID stable when renaming a department. Saved records retain the name and time range at booking. The slot generator, FAQ, and assistant all read the same schedule.
 
-Each slot has a key under `hap.appointments.v1/` composed of date, stable department ID, and start minute. The key retains its booking history and also accepts the original single-booking format. In **My Appointments**, residents can cancel before the appointment date. Cancellation releases the slot immediately. Rebooking appends a new appointment with its own ID. Appointments stay scheduled through their end time, and cancelled entries retain their status. The tracking page shows only the signed-in resident's entries. Chrome uses site storage and Android uses app-private preferences. Clearing that storage removes its bookings.
+Each slot has a key under `hap.appointments.v1/` composed of date, stable department ID, location and start minute. Head Office retains the original key layout so existing bookings still reserve their slots. The key retains its booking history and also accepts the original single-booking format. In **My Appointments**, residents can cancel before the appointment date. Cancellation releases the slot immediately. Rebooking appends a new appointment with its own ID. Appointments stay scheduled through their end time, and cancelled entries retain their status. The tracking page shows only the signed-in resident's entries. Chrome uses site storage and Android uses app-private preferences. Clearing that storage removes its bookings.
 
 ### Project layout
 

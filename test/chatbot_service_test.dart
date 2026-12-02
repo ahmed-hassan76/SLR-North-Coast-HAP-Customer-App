@@ -55,6 +55,18 @@ void main() {
       'good morning',
       'Good evening.',
     ],
+    ChatIntent.departmentServices: [
+      'Which departments accept appointments?',
+      'What services does TCRM offer?',
+      'Does CRM handle Ownership Change?',
+      'What can Collections help with?',
+    ],
+    ChatIntent.directServices: [
+      'How can I request a QR code?',
+      'How do I renew my work permit?',
+      'Can I request landscaping?',
+      'Which app services are available?',
+    ],
     ChatIntent.appointmentBooking: [
       'How do I book an appointment?',
       'I need to meet a department.',
@@ -114,7 +126,7 @@ void main() {
   test('appointment and stay cancellation direct residents to their respective bookings', () {
     expect(
       ChatbotService.answer(ChatbotService.detect('Can I cancel my booking?')),
-      'You can cancel your appointment through My Appointments. Select Cancel Appointment on the relevant booking. Cancellation is only available before the appointment date.',
+      'You can cancel your appointment through My Appointments (My branch visits in More). Select Cancel Appointment on the relevant booking. Cancellation is only available before the appointment date.',
     );
     expect(
       ChatbotService.answer(ChatbotService.detect('How do I cancel my stay?')),

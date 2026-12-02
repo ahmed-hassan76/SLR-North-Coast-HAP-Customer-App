@@ -1,23 +1,29 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 
+import '../config/app_services.dart';
 import '../data/more_sample_data.dart';
+import '../models/resident.dart';
+import 'local_records_android.dart'
+    if (dart.library.js_interop) 'local_records_web.dart'
+    as storage;
 
-/// Requests the resident submits from the More tab (technical services,
-/// site visits, resale, lost & found). Kept in memory for the prototype —
-/// replace with the CRM API later.
-enum RequestKind { technical, siteVisit, resale, lostItem, claim }
+/// Direct services use resident-scoped storage. Other request types preserve
+/// the portal's existing in-session tracking.
+enum RequestKind { technical, siteVisit, resale, lostItem, claim, direct }
 
-enum RequestStatus { submitted, inProgress, scheduled, closed }
+enum RequestStatus { submitted, inProgress, scheduled, closed, pendingFollowUp }
 
 extension RequestStatusX on RequestStatus {
   String get label => switch (this) {
-        RequestStatus.submitted => 'Submitted',
-        RequestStatus.inProgress => 'In progress',
-        RequestStatus.scheduled => 'Scheduled',
-        RequestStatus.closed => 'Closed',
-      };
+    RequestStatus.pendingFollowUp => 'Pending Follow-up',
+    RequestStatus.submitted => 'Submitted',
+    RequestStatus.inProgress => 'In progress',
+    RequestStatus.scheduled => 'Scheduled',
+    RequestStatus.closed => 'Closed',
+  };
 }
 
 class ServiceRequest {
@@ -29,6 +35,8 @@ class ServiceRequest {
     required this.createdAt,
     required this.status,
     this.scheduledFor,
+    this.action,
+    this.residentId,
   });
   final String reference;
   final RequestKind kind;
@@ -36,12 +44,12 @@ class ServiceRequest {
   final String details;
   final DateTime createdAt;
   RequestStatus status;
-  final String? scheduledFor;
+  final String? scheduledFor, action, residentId;
 }
 
 class RequestCenter extends ChangeNotifier {
-  RequestCenter._();
-  static final instance = RequestCenter._();
+  RequestCenter();
+  static final instance = RequestCenter();
 
   final _random = math.Random();
   final List<ServiceRequest> _items = [
@@ -55,9 +63,91 @@ class RequestCenter extends ChangeNotifier {
     ),
   ];
 
-  List<ServiceRequest> get items => List.unmodifiable(_items.reversed);
+  final _direct = <String, ServiceRequest>{};
+  String? _residentId;
+  String? loadError;
+  List<ServiceRequest> get items =>
+      [..._items, ..._direct.values.where((r) => r.residentId == _residentId)]
+        ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
   int get openCount =>
-      _items.where((r) => r.status != RequestStatus.closed).length;
+      items.where((r) => r.status != RequestStatus.closed).length;
+
+  String _prefix(String id) => 'hap.direct.v1/${Uri.encodeComponent(id)}/';
+  String _newReference() =>
+      'APP-${List.generate(8, (_) => _random.nextInt(256).toRadixString(16).padLeft(2, '0')).join()}';
+
+  ServiceRequest _request(Map<String, dynamic> m) => ServiceRequest(
+    reference: m['reference'] as String,
+    kind: RequestKind.direct,
+    title: m['serviceName'] as String,
+    details: m['details'] as String,
+    createdAt: DateTime.parse(m['submittedAt'] as String).toLocal(),
+    status: m['followUpRequired'] == true
+        ? RequestStatus.pendingFollowUp
+        : RequestStatus.submitted,
+    action: m['action'] as String?,
+    residentId: m['residentId'] as String,
+  );
+
+  Future<void> loadFor(String id) async {
+    _residentId = id;
+    _direct.clear();
+    loadError = null;
+    try {
+      final records = await storage.readRecords(_prefix(id));
+      if (_residentId != id) return;
+      for (final raw in records) {
+        final r = _request(jsonDecode(raw) as Map<String, dynamic>);
+        _direct[r.reference] = r;
+      }
+    } catch (_) {
+      if (_residentId == id) {
+        loadError = 'Saved app requests could not be loaded.';
+      }
+    }
+    notifyListeners();
+  }
+
+  Future<ServiceRequest> saveDirect(
+    Resident resident,
+    AppService service, {
+    String? action,
+    String details = '',
+    Map<String, Object> complaintFields = const {},
+  }) async {
+    if (service.actions.isNotEmpty && !service.actions.contains(action)) {
+      throw StateError('Select a service action.');
+    }
+    if (service.actions.isEmpty &&
+        service != AppService.complaint &&
+        action != null) {
+      throw StateError('This service does not have a selectable action.');
+    }
+    final id = _newReference();
+    final record = <String, Object?>{
+      ...complaintFields,
+      'reference': id,
+      'residentId': resident.id,
+      'customerName': resident.name,
+      'phone': resident.phone,
+      'serviceId': service.id,
+      'serviceName': service.label,
+      'action': action,
+      'details': details.trim(),
+      'submittedAt': DateTime.now().toUtc().toIso8601String(),
+    };
+    if (!await storage.compareAndSetRecord(
+      '${_prefix(resident.id)}$id',
+      null,
+      jsonEncode(record),
+    )) {
+      throw StateError('Please submit your request again.');
+    }
+    final result = _request(record);
+    if (_residentId == resident.id) _direct[id] = result;
+    notifyListeners();
+    return result;
+  }
 
   ServiceRequest add({
     required RequestKind kind,
@@ -66,6 +156,9 @@ class RequestCenter extends ChangeNotifier {
     String? scheduledFor,
   }) {
     final prefix = switch (kind) {
+      RequestKind.direct => throw StateError(
+        'Use saveDirect for app services.',
+      ),
       RequestKind.technical => 'TS',
       RequestKind.siteVisit => 'SV',
       RequestKind.resale => 'RS',

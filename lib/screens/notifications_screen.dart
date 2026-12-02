@@ -8,7 +8,6 @@ import '../theme/portal_theme.dart';
 import '../widgets/hap_ui.dart';
 import 'my_requests_screen.dart';
 import 'newsletter_screen.dart';
-import 'site_visit_screen.dart';
 
 /// Notification inbox: installment due, overdue / legal warning,
 /// unit ready for site visits, project updates and request updates.
@@ -64,48 +63,42 @@ class _NoticeCard extends StatelessWidget {
   final AppNotice notice;
 
   (IconData, Color) get _style => switch (notice.type) {
-        NoticeType.installment => (Icons.payments_outlined, hapWarmGrey),
-        NoticeType.legal => (Icons.warning_amber_rounded, hapMelon),
-        NoticeType.unitReady => (Icons.villa_outlined, const Color(0xFF4E8F3A)),
-        NoticeType.newsletter => (Icons.newspaper_outlined, hapNavy),
-        NoticeType.request => (Icons.assignment_outlined, hapNavy),
-      };
+    NoticeType.installment => (Icons.payments_outlined, hapWarmGrey),
+    NoticeType.legal => (Icons.warning_amber_rounded, hapMelon),
+    NoticeType.unitReady => (Icons.villa_outlined, const Color(0xFF4E8F3A)),
+    NoticeType.newsletter => (Icons.newspaper_outlined, hapNavy),
+    NoticeType.request => (Icons.assignment_outlined, hapNavy),
+  };
 
-  (String, VoidCallback)? _action(BuildContext context) => switch (notice.type) {
+  (String, VoidCallback)? _action(BuildContext context) =>
+      switch (notice.type) {
         NoticeType.unitReady => (
-            'Book site visit',
-            () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) =>
-                        const SiteVisitScreen(initialType: 'snagging'),
-                  ),
-                ),
+          'Book site visit',
+          () => Navigator.pushNamed(
+            context,
+            '/site-visit',
+            arguments: 'snagging',
           ),
+        ),
         NoticeType.installment || NoticeType.legal => (
-            'Contact Finance',
-            () => launchUrl(
-                  Uri(scheme: 'tel', path: SupportContact.hotline.value),
-                ),
-          ),
+          'Contact Finance',
+          () =>
+              launchUrl(Uri(scheme: 'tel', path: SupportContact.hotline.value)),
+        ),
         NoticeType.newsletter => (
-            'Read update',
-            () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => const NewsletterScreen(),
-                  ),
-                ),
+          'Read update',
+          () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(builder: (_) => const NewsletterScreen()),
           ),
+        ),
         NoticeType.request => (
-            'View request',
-            () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => const MyRequestsScreen(),
-                  ),
-                ),
+          'View request',
+          () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(builder: (_) => const MyRequestsScreen()),
           ),
+        ),
       };
 
   @override
@@ -140,8 +133,9 @@ class _NoticeCard extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: hapFont,
                             fontSize: 15,
-                            fontWeight:
-                                unread ? FontWeight.w700 : FontWeight.w600,
+                            fontWeight: unread
+                                ? FontWeight.w700
+                                : FontWeight.w600,
                             color: hapNavy,
                           ),
                         ),

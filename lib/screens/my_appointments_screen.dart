@@ -7,8 +7,8 @@ import '../models/appointment.dart';
 import '../models/booking_status.dart';
 import '../services/appointment_repository.dart';
 import '../theme/portal_theme.dart';
-import '../widgets/portal_layout.dart';
 import '../widgets/booking_cancellation.dart';
+import '../widgets/portal_layout.dart';
 
 class MyAppointmentsScreen extends StatefulWidget {
   const MyAppointmentsScreen({super.key, required this.repository});
@@ -168,6 +168,17 @@ class _MyAppointmentsScreenState extends State<MyAppointmentsScreen> {
                                       .formatShortDate(b.date),
                                 ),
                                 Text(b.timeSlot),
+                                if (b.locationName != null)
+                                  Text('Location: ${b.locationName}'),
+                                if (b.serviceName != null)
+                                  Text('Service: ${b.serviceName}'),
+                                if (b.certificateType != null)
+                                  Text(
+                                    'Certificate Type: ${b.certificateType}',
+                                  ),
+                                if (b.visitors != null)
+                                  Text('Visitors: ${b.visitors}'),
+                                if (b.notes?.isNotEmpty == true) Text(b.notes!),
                                 const Divider(height: 24, color: line),
                                 SelectableText(
                                   'Appointment ID: ${b.id}',

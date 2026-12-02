@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/resident.dart';
+import '../services/request_center.dart';
 import '../theme/portal_theme.dart';
 import '../widgets/portal_layout.dart';
 import 'entertainment_tab.dart';
@@ -26,6 +27,7 @@ class _MainShellState extends State<MainShell> {
   @override
   void initState() {
     super.initState();
+    RequestCenter.instance.loadFor(widget.resident.id);
     mapFocusRequest.addListener(_openMap);
   }
 
@@ -37,7 +39,9 @@ class _MainShellState extends State<MainShell> {
 
   /// "View on map" anywhere in the app switches to the Map tab.
   void _openMap() {
-    if (mapFocusRequest.value != null && _index != 3) setState(() => _index = 3);
+    if (mapFocusRequest.value != null && _index != 3) {
+      setState(() => _index = 3);
+    }
   }
 
   static const _tabs = [

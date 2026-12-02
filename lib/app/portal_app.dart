@@ -1,18 +1,22 @@
-import '../services/appointment_repository.dart';
-import '../config/app_feature_registry.dart';
-import '../screens/schedule_appointment_screen.dart';
-import '../screens/my_appointments_screen.dart';
-
 import 'package:material_ui/material_ui.dart';
 
-import '../screens/feedback_screen.dart';
-import '../screens/faq_screen.dart';
-import '../screens/main_shell.dart';
-import '../screens/intro_screen.dart';
+import '../config/app_feature_registry.dart';
+import '../config/app_services.dart';
+import '../models/submissions.dart';
 import '../screens/creative_login_screen.dart';
+import '../screens/direct_request_screen.dart';
+import '../screens/faq_screen.dart';
+import '../screens/feedback_screen.dart';
+import '../screens/intro_screen.dart';
+import '../screens/main_shell.dart';
+import '../screens/my_appointments_screen.dart';
 import '../screens/my_stays_screen.dart';
 import '../screens/plan_stay_screen.dart';
+import '../screens/schedule_appointment_screen.dart';
+import '../screens/services_tab.dart';
+import '../screens/site_visit_screen.dart';
 import '../screens/survey_screen.dart';
+import '../services/appointment_repository.dart';
 import '../services/mock_auth_service.dart';
 import '../services/stay_repository.dart';
 import '../services/submission_repository.dart';
@@ -53,13 +57,36 @@ class PortalApp extends StatelessWidget {
           debugShowCheckedModeBanner: false,
           home: resident == null
               ? (showIntro
-                  ? IntroGate(child: CreativeLoginScreen(auth: auth))
-                  : CreativeLoginScreen(auth: auth))
+                    ? IntroGate(child: CreativeLoginScreen(auth: auth))
+                    : CreativeLoginScreen(auth: auth))
               : MainShell(resident: resident, onLogout: auth.logout),
           routes: resident == null
               ? {}
               : {
-                  feedbackFeature.route: (_) => FeedbackScreen(
+                  '/site-visit': (c) => SiteVisitScreen(
+                    resident: resident,
+                    repository: appointments,
+                    initialType: switch (ModalRoute.of(c)?.settings.arguments) {
+                      String id => id,
+                      _ => null,
+                    },
+                  ),
+                  '/direct-request': (c) =>
+                      switch (ModalRoute.of(c)?.settings.arguments) {
+                        AppService.complaint => FeedbackScreen(
+                          resident: resident,
+                          repository: repository,
+                          initialType: SubmissionType.complaint,
+                        ),
+                        final AppService service => DirectRequestScreen(
+                          resident: resident,
+                          service: service,
+                        ),
+                        _ => const ServicesTab(),
+                      },
+                  feedbackFeature.route: (c) => FeedbackScreen(
+                    initialType:
+                        ModalRoute.of(c)?.settings.arguments as SubmissionType?,
                     resident: resident,
                     repository: repository,
                   ),

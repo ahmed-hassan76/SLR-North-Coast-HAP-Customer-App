@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../config/app_feature_registry.dart';
 import '../services/request_center.dart';
 import '../theme/portal_theme.dart';
 import '../widgets/hap_ui.dart';
@@ -9,24 +10,35 @@ class MyRequestsScreen extends StatelessWidget {
   const MyRequestsScreen({super.key});
 
   static IconData _icon(RequestKind k) => switch (k) {
-        RequestKind.technical => Icons.build_outlined,
-        RequestKind.siteVisit => Icons.construction_outlined,
-        RequestKind.resale => Icons.sell_outlined,
-        RequestKind.lostItem => Icons.search,
-        RequestKind.claim => Icons.inventory_2_outlined,
-      };
+    RequestKind.direct => Icons.assignment_outlined,
+    RequestKind.technical => Icons.build_outlined,
+    RequestKind.siteVisit => Icons.construction_outlined,
+    RequestKind.resale => Icons.sell_outlined,
+    RequestKind.lostItem => Icons.search,
+    RequestKind.claim => Icons.inventory_2_outlined,
+  };
 
   static Color _statusColor(RequestStatus s) => switch (s) {
-        RequestStatus.submitted => hapWarmGrey,
-        RequestStatus.inProgress => const Color(0xFF2F6DB5),
-        RequestStatus.scheduled => const Color(0xFF4E8F3A),
-        RequestStatus.closed => hapInk,
-      };
+    RequestStatus.pendingFollowUp || RequestStatus.submitted => hapWarmGrey,
+    RequestStatus.inProgress => const Color(0xFF2F6DB5),
+    RequestStatus.scheduled => const Color(0xFF4E8F3A),
+    RequestStatus.closed => hapInk,
+  };
 
   String _date(DateTime d) {
     const m = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
     return '${d.day} ${m[d.month - 1]} ${d.year}';
   }
@@ -41,6 +53,12 @@ class MyRequestsScreen extends StatelessWidget {
           title: 'My requests',
           subtitle: 'Track everything you’ve asked us for.',
           children: [
+            TextButton(
+              onPressed: () =>
+                  Navigator.pushNamed(context, myAppointmentsFeature.route),
+              child: const Text('View department and site appointments'),
+            ),
+            if (RequestCenter.instance.loadError case final error?) Text(error),
             if (items.isEmpty)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 48),
@@ -72,11 +90,15 @@ class MyRequestsScreen extends StatelessWidget {
                             ],
                           ),
                           const SizedBox(height: 6),
+                          if (r.action != null) Text(r.action!, style: hapBody),
                           if (r.scheduledFor != null) ...[
                             Row(
                               children: [
-                                const Icon(Icons.event,
-                                    size: 15, color: hapWarmGrey),
+                                const Icon(
+                                  Icons.event,
+                                  size: 15,
+                                  color: hapWarmGrey,
+                                ),
                                 const SizedBox(width: 6),
                                 Expanded(
                                   child: Text(

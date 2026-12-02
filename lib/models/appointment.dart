@@ -12,6 +12,13 @@ class Appointment {
     required this.startMinute,
     required this.endMinute,
     required this.bookedAt,
+    this.locationId,
+    this.locationName,
+    this.serviceId,
+    this.serviceName,
+    this.certificateType,
+    this.visitors,
+    this.notes,
     this.cancelledAt,
   });
   final String id;
@@ -21,6 +28,13 @@ class Appointment {
   final int startMinute;
   final int endMinute;
   final DateTime bookedAt;
+  final String? locationId;
+  final String? locationName;
+  final String? serviceId;
+  final String? serviceName;
+  final String? certificateType;
+  final int? visitors;
+  final String? notes;
   final DateTime? cancelledAt;
 
   DateTime get start =>
@@ -46,6 +60,13 @@ class Appointment {
     'date': date.toIso8601String().split('T').first,
     'startMinute': startMinute,
     'endMinute': endMinute,
+    'locationId': ?locationId,
+    'locationName': ?locationName,
+    'serviceId': ?serviceId,
+    'serviceName': ?serviceName,
+    'certificateType': ?certificateType,
+    'visitors': ?visitors,
+    'notes': ?notes,
     'bookedAt': bookedAt.toUtc().toIso8601String(),
     if (cancelledAt != null)
       'cancelledAt': cancelledAt!.toUtc().toIso8601String(),
@@ -64,6 +85,13 @@ class Appointment {
     date: DateTime.parse(data['date'] as String),
     startMinute: data['startMinute'] as int,
     endMinute: data['endMinute'] as int,
+    locationId: data['locationId'] as String?,
+    locationName: data['locationName'] as String?,
+    serviceId: data['serviceId'] as String?,
+    serviceName: data['serviceName'] as String?,
+    certificateType: data['certificateType'] as String?,
+    visitors: data['visitors'] as int?,
+    notes: data['notes'] as String?,
     bookedAt: DateTime.parse(data['bookedAt'] as String),
     cancelledAt: data['cancelledAt'] == null
         ? null

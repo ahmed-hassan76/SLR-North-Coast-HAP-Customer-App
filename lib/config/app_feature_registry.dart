@@ -1,5 +1,6 @@
 import '../models/faq_item.dart';
 import 'appointment_config.dart';
+import 'app_services.dart';
 import 'customer_support_config.dart';
 
 // Intent order controls matching priority when a message mentions several topics.
@@ -8,6 +9,8 @@ enum ChatIntent {
   appointmentCancellation,
   appointmentTracking,
   appointmentHours,
+  departmentServices,
+  directServices,
   appointmentBooking,
   track,
   plan,
@@ -53,7 +56,7 @@ const feedbackFeature = AppFeature(
       [
         FaqItem(
           'How can I submit a complaint?',
-          'From the Home Page, select Resident Feedback & Complaints. Choose Complaint as the submission type, describe your issue, and submit the form.',
+          'Open File a Complaint in Services. Select a category and reason, specify the pet concern when applicable, enter your message, and submit.',
         ),
       ],
       [
@@ -66,14 +69,14 @@ const feedbackFeature = AppFeature(
         'problem with compound',
       ],
       aliases: ['complaint'],
-      chatReply: 'You can submit a complaint through Resident Feedback & Complaints on the Home Page. Select Complaint, describe your issue, and submit the form.',
+      chatReply: 'Open File a Complaint in Services. Choose a category and reason, specify the pet concern when applicable, and submit your message.',
     ),
     FeatureTopic(
       ChatIntent.feedback,
       [
         FaqItem(
           'How can I provide feedback?',
-          'Open Resident Feedback & Complaints from the Home Page, select Feedback, enter your comments, and submit.',
+          'Open Resident Feedback & Complaints from More, select Feedback, enter your comments, and submit.',
         ),
       ],
       [
@@ -87,7 +90,7 @@ const feedbackFeature = AppFeature(
         'send comments',
       ],
       aliases: ['feedback'],
-      chatReply: 'Open Resident Feedback & Complaints from the Home Page. Select Feedback, write your comments, and submit.',
+      chatReply: 'Open Resident Feedback & Complaints from More. Select Feedback, write your comments, and submit.',
     ),
   ],
 );
@@ -102,7 +105,7 @@ const surveyFeature = AppFeature(
       [
         FaqItem(
           'How can I complete the satisfaction survey?',
-          'Select Resident Satisfaction Survey from the Home Page and rate your experience using the available questions.',
+          'Select Resident Satisfaction Survey from More and rate your experience using the available questions.',
         ),
       ],
       [
@@ -115,7 +118,7 @@ const surveyFeature = AppFeature(
         'fill out survey',
       ],
       aliases: ['survey', 'questionnaire'],
-      chatReply: 'You can complete the Resident Satisfaction Survey from the Home Page. Rate your experience using the available questions and submit your responses.',
+      chatReply: 'You can complete the Resident Satisfaction Survey from More. Rate your experience using the available questions and submit your responses.',
     ),
   ],
 );
@@ -272,17 +275,49 @@ final supportFeature = AppFeature(
   ],
 );
 
+String get appointmentHoursGuide =>
+    'Sunday through Thursday, Head Office appointments run from ${AppointmentConfig.hours}. TCRM Site Visit appointments run from ${AppointmentConfig.formatTime(AppointmentConfig.openingHour * 60)} to ${AppointmentConfig.formatTime(AppointmentConfig.siteClosingHour * 60)}. Each lasts ${AppointmentConfig.duration}. Friday and Saturday are unavailable.';
+String get departmentGuide => [
+  for (final department in AppointmentConfig.departments)
+    for (final entry in AppointmentConfig.catalog[department.id]!.entries)
+      '${department.description}, ${AppointmentConfig.locations[entry.key]}: ${entry.value.values.join(', ')}.',
+  'For Certificate Issuance, choose ${AppointmentConfig.certificateTypes.join(' or ')}.',
+].join('\n');
+
 final appointmentFeature = AppFeature(
   'Schedule Appointment',
   'Book a convenient time to meet with one of our departments.',
   '/appointment',
   [
     FeatureTopic(
+      ChatIntent.departmentServices,
+      [
+        FaqItem(
+          'Which departments, locations and services can I book?',
+          departmentGuide,
+        ),
+      ],
+      [
+        'departments',
+        'tcrm',
+        'crm',
+        'collections',
+        'certificate type',
+        'certificate types',
+        'head office services',
+        'site visit services',
+        for (final locations in AppointmentConfig.catalog.values)
+          for (final services in locations.values)
+            for (final name in services.values)
+              name.toLowerCase().replaceAll(RegExp(r'[^a-z0-9]+'), ' ').trim(),
+      ],
+    ),
+    FeatureTopic(
       ChatIntent.appointmentBooking,
       const [
         FaqItem(
           'How do I schedule an appointment?',
-          'Select Schedule Appointment from the Home Page. Choose your appointment date, department, and an available time slot, then confirm your booking.',
+          'Open Services and select Department appointment under Book an Appointment. Select a date, department, location where applicable, service and available slot. Choose a certificate type for Certificate Issuance, then confirm.',
         ),
       ],
       const [
@@ -307,19 +342,28 @@ final appointmentFeature = AppFeature(
         ),
         FaqItem(
           'What are the available appointment hours?',
-          'Appointments are currently available between ${AppointmentConfig.formatTime(AppointmentConfig.openingHour * 60)} and ${AppointmentConfig.formatTime(AppointmentConfig.closingHour * 60)}, subject to slot availability.',
+          appointmentHoursGuide,
         ),
       ],
       const [
         'appointment hours',
+        'site visit hours',
+        'head office hours',
+        'appointment on friday',
+        'appointment on saturday',
+        'appointment on weekends',
+        'working days',
+        'weekend appointments',
+        'office hours',
+        'book on friday',
+        'book on saturday',
         'appointment times',
         'how long is appointment',
         'how long is each appointment',
         'appointment duration',
         'how long does appointment',
       ],
-      chatReply:
-          'Appointment slots are currently available from ${AppointmentConfig.hours}. Each appointment lasts ${AppointmentConfig.duration}.',
+      chatReply: appointmentHoursGuide,
     ),
   ],
 );
@@ -333,7 +377,7 @@ const myAppointmentsFeature = AppFeature(
       [
         FaqItem(
           'Can I cancel my scheduled appointment?',
-          'Yes. Open My Appointments and select Cancel Appointment. Cancellation is available only before the appointment date.',
+          'Yes. Open My branch visits in More and select Cancel Appointment. Cancellation is available only before the appointment date.',
         ),
       ],
       [
@@ -347,14 +391,14 @@ const myAppointmentsFeature = AppFeature(
         'do not need appointment',
         'no longer need appointment',
       ],
-      chatReply: 'You can cancel your appointment through My Appointments. Select Cancel Appointment on the relevant booking. Cancellation is only available before the appointment date.',
+      chatReply: 'You can cancel your appointment through My Appointments (My branch visits in More). Select Cancel Appointment on the relevant booking. Cancellation is only available before the appointment date.',
     ),
     FeatureTopic(
       ChatIntent.appointmentTracking,
       [
         FaqItem(
           'Where can I view my appointments?',
-          'Open My Appointments to view your scheduled bookings.',
+          'Open My branch visits in More to view your scheduled bookings.',
         ),
       ],
       [
@@ -372,7 +416,38 @@ const myAppointmentsFeature = AppFeature(
   ],
 );
 
+final directServiceFeature = AppFeature(
+  'App Services',
+  'Request a service directly from Services.',
+  '/direct-request',
+  [
+    FeatureTopic(
+      ChatIntent.directServices,
+      [
+        FaqItem(
+          'Which services can I request directly through the app?',
+          'Under App Services in Services, choose from ${AppService.values.map((s) => s.label).join(', ')}. Choose an action if shown, enter details, and submit. Work Permit offers ${AppService.permit.actions.join(' or ')}. Consumption Fee offers ${AppService.consumption.actions.join(' or ')}. Submit without choosing an appointment. Track your request in More under My requests.',
+        ),
+      ],
+      [
+        'app services',
+        'direct services',
+        'request service',
+        'app request',
+        'track service request',
+        'track direct request',
+        'qr code',
+        'family member',
+        'work permit',
+        'consumption fee',
+        'maintenance request',
+        for (final s in AppService.values) s.label.toLowerCase(),
+      ],
+    ),
+  ],
+);
 final appFeatures = [
+  directServiceFeature,
   feedbackFeature,
   surveyFeature,
   stayFeature,

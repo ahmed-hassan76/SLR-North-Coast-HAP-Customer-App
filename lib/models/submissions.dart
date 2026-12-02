@@ -38,6 +38,17 @@ enum FeedbackCategory {
   }
 }
 
+enum ComplaintReason {
+  neighbors('Neighbors'),
+  disturbance('Disturbance'),
+  employee('Employee Attitude'),
+  pets('Pets');
+
+  const ComplaintReason(this.label);
+  final String label;
+  static const petTypes = ['Unleashed Animal', 'Pest Control'];
+}
+
 enum SubmissionStatus {
   received('Received'),
   pendingFollowUp('Pending Follow-up');
@@ -97,6 +108,8 @@ class FeedbackSubmission extends Submission {
     required this.message,
     this.category,
     this.customCategory,
+    this.reason,
+    this.petType,
   });
 
   final SubmissionType type;
@@ -104,6 +117,8 @@ class FeedbackSubmission extends Submission {
   // Submissions created before categories were introduced have no category.
   final FeedbackCategory? category;
   final String? customCategory;
+  final ComplaintReason? reason;
+  final String? petType;
 
   @override
   bool get followUpRequired => type == SubmissionType.complaint;

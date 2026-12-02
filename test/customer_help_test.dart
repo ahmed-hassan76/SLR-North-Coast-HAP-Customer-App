@@ -8,6 +8,8 @@ import 'package:customer_app/services/stay_repository.dart';
 import 'package:customer_app/services/submission_repository.dart';
 import 'package:customer_app/widgets/customer_assistant.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:customer_app/screens/more_tab.dart';
+import 'package:customer_app/screens/faq_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
 void main() {
@@ -33,7 +35,8 @@ void main() {
   }
 
   Future<void> tap(WidgetTester tester, Finder target) async {
-    await tester.ensureVisible(target);
+    await Scrollable.ensureVisible(tester.element(target), alignment: 0.4);
+    await tester.pumpAndSettle();
     await tester.tap(target);
     await tester.pumpAndSettle();
   }
@@ -41,12 +44,22 @@ void main() {
   testWidgets(
     'FAQ opens once, expands and collapses, and displays shared contacts',
     (tester) async {
-      await start(tester);
+      await tester.pumpWidget(
+        MaterialApp(
+          builder: (_, child) => CustomerHelpSession(child: child!),
+          home: MoreTab(
+            resident: MockAuthService.demoResident,
+            onLogout: () {},
+          ),
+          routes: {'/faq': (_) => const FaqScreen()},
+        ),
+      );
+      await tester.pumpAndSettle();
       await tap(tester, find.text('FAQ'));
       expect(find.text('Frequently Asked Questions'), findsOneWidget);
       expect(find.textContaining('Demonstration'), findsNothing);
       expect(find.text('FAQ'), findsOneWidget);
-      expect(find.byType(ExpansionTile), findsNWidgets(13));
+      expect(find.byType(ExpansionTile), findsNWidgets(faqItems.length));
       expect(
         faqItems
             .singleWhere(
@@ -54,7 +67,7 @@ void main() {
                   item.question == 'Can I cancel my scheduled appointment?',
             )
             .answer,
-        'Yes. Open My Appointments and select Cancel Appointment. Cancellation is available only before the appointment date.',
+        'Yes. Open My branch visits in More and select Cancel Appointment. Cancellation is available only before the appointment date.',
       );
       for (final item in faqItems) {
         expect(find.text(item.question), findsOneWidget);
@@ -68,7 +81,7 @@ void main() {
       }
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.text('Welcome, Demo Resident'), findsOneWidget);
+      expect(find.byType(MoreTab), findsOneWidget);
     },
   );
 

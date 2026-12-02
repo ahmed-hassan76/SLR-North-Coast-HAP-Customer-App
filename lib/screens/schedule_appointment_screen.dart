@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../config/app_feature_registry.dart';
 import '../config/appointment_config.dart';
+import '../data/more_sample_data.dart' show sampleUnitReadyForVisits;
 import '../models/appointment.dart';
 import '../models/resident.dart';
 import '../models/stay_request.dart' show calendarDay;
@@ -18,7 +19,11 @@ class ScheduleAppointmentScreen extends StatefulWidget {
     super.key,
     required this.resident,
     required this.repository,
+    this.siteVisit = false,
+    this.initialService,
   });
+  final bool siteVisit;
+  final String? initialService;
   final Resident resident;
   final AppointmentRepository repository;
 
@@ -30,7 +35,27 @@ class ScheduleAppointmentScreen extends StatefulWidget {
 class _ScheduleAppointmentScreenState extends State<ScheduleAppointmentScreen> {
   final _form = GlobalKey<FormState>();
   DateTime? _date;
-  String? _department;
+  late String? _department = widget.siteVisit ? AppointmentConfig.tcrmId : null;
+  late String? _location = widget.siteVisit ? AppointmentConfig.site : null;
+  late String? _service =
+      _services.containsKey(widget.initialService) &&
+          (widget.initialService != 'snagging' || sampleUnitReadyForVisits)
+      ? widget.initialService
+      : null;
+  String? _certificate;
+  int _visitors = 1;
+  final _notes = TextEditingController();
+  Map<String, String> get _services =>
+      AppointmentConfig.catalog[_department]?[_location] ?? {};
+
+  void _resetService() {
+    _service = _services.length == 1 ? _services.keys.single : null;
+    _certificate = null;
+    _minute = null;
+    _error = null;
+    _loadSlots();
+  }
+
   int? _minute;
   Future<Map<int, SlotStatus>>? _slots;
   Timer? _slotTimer;
@@ -40,6 +65,7 @@ class _ScheduleAppointmentScreenState extends State<ScheduleAppointmentScreen> {
   @override
   void dispose() {
     _slotTimer?.cancel();
+    _notes.dispose();
     super.dispose();
   }
 
@@ -51,14 +77,18 @@ class _ScheduleAppointmentScreenState extends State<ScheduleAppointmentScreen> {
     }
     final date = _date;
     final department = _department;
-    if (date == null || department == null) {
+    if (date == null ||
+        department == null ||
+        _service == null ||
+        _location == null ||
+        (_service == 'certificate' && _certificate == null)) {
       _slots = null;
       return;
     }
-    _slots = widget.repository.slots(date, department);
+    _slots = widget.repository.slots(date, department, location: _location!);
     // Update a form left open when the next slot starts.
     final now = widget.repository.clock();
-    final next = AppointmentConfig.startMinutes
+    final next = AppointmentConfig.minutesFor(_location!)
         .map((m) => DateTime(date.year, date.month, date.day, 0, m))
         .where((start) => start.isAfter(now))
         .firstOrNull;
@@ -128,7 +158,16 @@ class _ScheduleAppointmentScreenState extends State<ScheduleAppointmentScreen> {
     });
     late final Appointment booking;
     try {
-      booking = await widget.repository.book(_date!, _department!, minute);
+      booking = await widget.repository.book(
+        _date!,
+        _department!,
+        minute,
+        location: _location!,
+        service: _service,
+        certificateType: _certificate,
+        visitors: _visitors,
+        notes: _notes.text,
+      );
     } catch (error) {
       if (mounted) {
         setState(() {
@@ -161,6 +200,10 @@ class _ScheduleAppointmentScreenState extends State<ScheduleAppointmentScreen> {
               const Text('Your appointment has been successfully scheduled.'),
               const SizedBox(height: 16),
               Text(booking.department.name),
+              Text(booking.locationName!),
+              Text(booking.serviceName!),
+              if (booking.certificateType != null)
+                Text(booking.certificateType!),
               Text(formattedDate),
               Text(booking.timeSlot),
             ],
@@ -201,8 +244,12 @@ class _ScheduleAppointmentScreenState extends State<ScheduleAppointmentScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               PageHeading(
-                appointmentFeature.name,
-                'Choose a date and reserve a time with the department you need.',
+                widget.siteVisit && _location == AppointmentConfig.site
+                    ? 'Site visits'
+                    : appointmentFeature.name,
+                widget.siteVisit && _location == AppointmentConfig.site
+                    ? 'Choose a date and a service for your TCRM site visit.'
+                    : 'Choose a date and reserve a time with the department you need.',
               ),
               const SizedBox(height: 24),
               ResidentInformation(
@@ -224,6 +271,7 @@ class _ScheduleAppointmentScreenState extends State<ScheduleAppointmentScreen> {
                     ),
                     const SizedBox(height: 18),
                     DropdownButtonFormField<String>(
+                      initialValue: _department,
                       isExpanded: true,
                       decoration: const InputDecoration(
                         labelText: 'Department',
@@ -239,11 +287,119 @@ class _ScheduleAppointmentScreenState extends State<ScheduleAppointmentScreen> {
                           ? null
                           : (id) => setState(() {
                               _department = id;
-                              _minute = null;
-                              _error = null;
-                              _loadSlots();
+                              _location = id == AppointmentConfig.tcrmId
+                                  ? null
+                                  : AppointmentConfig.office;
+                              _resetService();
                             }),
                     ),
+                    if (_date != null && _department != null) ...[
+                      const SizedBox(height: 16),
+                      if (_department == AppointmentConfig.tcrmId)
+                        DropdownButtonFormField<String>(
+                          initialValue: _location,
+                          isExpanded: true,
+                          decoration: const InputDecoration(
+                            labelText: 'Location',
+                          ),
+                          items: [
+                            for (final e in AppointmentConfig.locations.entries)
+                              DropdownMenuItem(
+                                value: e.key,
+                                child: Text(e.value),
+                              ),
+                          ],
+                          validator: (v) =>
+                              v == null ? 'Choose a location.' : null,
+                          onChanged: _saving
+                              ? null
+                              : (v) => setState(() {
+                                  _location = v;
+                                  _resetService();
+                                }),
+                        )
+                      else
+                        Text(
+                          'Location: ${AppointmentConfig.locations[AppointmentConfig.office]}',
+                        ),
+                      if (_location != null) ...[
+                        const SizedBox(height: 16),
+                        DropdownButtonFormField<String>(
+                          key: ValueKey((_department, _location)),
+                          initialValue: _service,
+                          isExpanded: true,
+                          decoration: const InputDecoration(
+                            labelText: 'Requested Service',
+                          ),
+                          items: [
+                            for (final e in _services.entries)
+                              DropdownMenuItem(
+                                value: e.key,
+                                enabled:
+                                    e.key != 'snagging' ||
+                                    sampleUnitReadyForVisits,
+                                child: Text(e.value),
+                              ),
+                          ],
+                          validator: (v) =>
+                              v == null ? 'Choose a service.' : null,
+                          onChanged: _saving
+                              ? null
+                              : (v) => setState(() {
+                                  _service = v;
+                                  _certificate = null;
+                                  _minute = null;
+                                  _error = null;
+                                  _loadSlots();
+                                }),
+                        ),
+                      ],
+                      if (_service == 'certificate') ...[
+                        const SizedBox(height: 16),
+                        DropdownButtonFormField<String>(
+                          isExpanded: true,
+                          decoration: const InputDecoration(
+                            labelText: 'Certificate Type',
+                          ),
+                          items: [
+                            for (final c in AppointmentConfig.certificateTypes)
+                              DropdownMenuItem(value: c, child: Text(c)),
+                          ],
+                          validator: (v) =>
+                              v == null ? 'Choose a certificate type.' : null,
+                          onChanged: _saving
+                              ? null
+                              : (v) => setState(() {
+                                  _certificate = v;
+                                  _minute = null;
+                                  _loadSlots();
+                                }),
+                        ),
+                      ],
+                      if (_location == AppointmentConfig.site) ...[
+                        const SizedBox(height: 16),
+                        DropdownButtonFormField<int>(
+                          initialValue: _visitors,
+                          decoration: const InputDecoration(
+                            labelText: 'Number of visitors',
+                          ),
+                          items: [
+                            for (int i = 1; i <= 4; i++)
+                              DropdownMenuItem(value: i, child: Text('$i')),
+                          ],
+                          onChanged: _saving
+                              ? null
+                              : (v) => setState(() => _visitors = v!),
+                        ),
+                        const SizedBox(height: 16),
+                        TextField(
+                          controller: _notes,
+                          decoration: const InputDecoration(
+                            labelText: 'Visit notes (optional)',
+                          ),
+                        ),
+                      ],
+                    ],
                     if (_slots != null) ...[
                       const SizedBox(height: 24),
                       Text('Appointment slots', style: heading(24)),
